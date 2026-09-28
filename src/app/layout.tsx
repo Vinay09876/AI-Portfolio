@@ -6,6 +6,7 @@ import { Sidebar } from '../components/Sidebar';
 import { RightSidebar } from '../components/RightSidebar';
 import { SettingsModal } from '../components/SettingsModal';
 import { ToastHost } from '../components/ToastHost';
+import { MobileHeader } from '../components/MobileHeader';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -36,6 +37,7 @@ export default function RootLayout({
             <Sidebar />
 
             <main className="flex-1 h-full flex flex-col min-w-0 relative">
+              <MobileHeader />
               {children}
             </main>
 
