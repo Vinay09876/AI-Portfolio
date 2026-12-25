@@ -9,30 +9,35 @@ export const ToastHost: React.FC = () => {
 
   if (!toast) return null;
 
+  const accent =
+    toast.type === 'success' ? 'var(--accent)' : toast.type === 'error' ? '#e11d48' : 'var(--violet)';
+
   return (
     <div
       id="toast-notification"
-      className="fixed bottom-6 right-6 z-[120] flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 animate-slide-in max-w-sm"
+      className="glass fixed bottom-6 right-6 z-[120] flex max-w-sm items-center gap-3 overflow-hidden rounded-2xl border border-line-strong py-3.5 pl-5 pr-3 shadow-2xl animate-slide-in"
     >
+      <span className="absolute inset-y-0 left-0 w-1" style={{ background: accent }} />
+
       {toast.type === 'success' && (
-        <CheckCircle className="w-5 h-5 text-teal-500 shrink-0" />
+        <CheckCircle className="h-5 w-5 shrink-0" style={{ color: accent }} />
       )}
       {toast.type === 'error' && (
-        <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0" />
+        <AlertTriangle className="h-5 w-5 shrink-0" style={{ color: accent }} />
       )}
       {toast.type === 'info' && (
-        <Info className="w-5 h-5 text-indigo-500 shrink-0" />
+        <Info className="h-5 w-5 shrink-0" style={{ color: accent }} />
       )}
 
-      <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200 pr-2">
+      <span className="pr-2 text-[13px] font-medium text-fg">
         {toast.message}
       </span>
 
       <button
         onClick={hideToast}
-        className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+        className="rounded-lg p-1 text-subtle transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="h-3.5 w-3.5" />
       </button>
     </div>
   );

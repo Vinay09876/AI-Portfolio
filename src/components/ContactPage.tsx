@@ -1,8 +1,27 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
-import { Send, Mail, User, MessageSquare, ArrowRight, CornerDownLeft } from 'lucide-react';
+import { Mail, MapPin, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { PageShell } from './ui';
+
+const Field: React.FC<{
+  label: string;
+  index: string;
+  children: React.ReactNode;
+}> = ({ label, index, children }) => (
+  <label className="group block">
+    <span className="mb-1 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-subtle transition-colors group-focus-within:text-accent">
+      <span>{index}</span>
+      {label}
+    </span>
+    {children}
+  </label>
+);
+
+const inputClass =
+  'w-full border-0 border-b border-line-strong bg-transparent px-0 py-3 text-[17px] text-fg placeholder:text-subtle/70 transition-colors focus:border-accent focus:outline-none focus:ring-0 disabled:opacity-50';
 
 export const ContactPage: React.FC = () => {
   const { submitContact, portfolio } = useApp();
@@ -34,87 +53,103 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-zinc-900/40 p-4 sm:p-6 lg:p-8 flex items-center justify-center">
-      <div className="w-full max-w-3xl bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900/60 rounded-2xl shadow-xl shadow-slate-100 dark:shadow-none overflow-hidden grid grid-cols-1 md:grid-cols-5 min-h-[500px]">
-        {/* Left column: Quick Contact Details */}
-        <div className="md:col-span-2 bg-gradient-to-b from-teal-600 to-indigo-700 text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
-          {/* Ambient background blur circles */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10" />
-          <div className="absolute bottom-0 left-0 w-40 h-40 bg-teal-400/20 rounded-full blur-3xl -ml-20 -mb-20" />
+    <PageShell className="flex min-h-full max-w-6xl items-center">
+      <div
+        className="animate-rise grid w-full grid-cols-1 overflow-hidden rounded-[32px] border border-line bg-surface/70 md:grid-cols-[1.05fr_1fr]"
+      >
+        {/* Left column: always-dark statement panel */}
+        <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden bg-[#0b0a09] p-8 text-[#efe9de] sm:p-10">
+          <div className="absolute inset-0 -z-10">
+            <div className="absolute -left-20 -top-24 h-80 w-80 rounded-full bg-[#ff5a2b] opacity-50 blur-[90px] animate-aurora-a" />
+            <div className="absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-[#8b73ff] opacity-40 blur-[90px] animate-aurora-b" />
+            <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_75%)]" />
+          </div>
 
-          <div className="space-y-6 relative z-10">
-            <div className="space-y-2">
-              <span className="px-2.5 py-1 rounded-full bg-white/10 text-teal-100 text-[10px] font-bold tracking-widest uppercase inline-block">
-                Get In Touch
-              </span>
-              <h2 className="text-2xl font-black tracking-tight leading-none">Contact Vinay</h2>
-            </div>
-            <p className="text-sm text-teal-100 leading-relaxed font-medium">
+          <div className="space-y-6">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-white/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a2b]" />
+              Get In Touch
+            </span>
+            <h1 className="font-display text-5xl leading-[0.95] sm:text-6xl">
+              Let's build<br />something <em className="bg-gradient-to-r from-[#ff5a2b] to-[#ffb43a] bg-clip-text pr-2 text-transparent">great.</em>
+            </h1>
+            <p className="max-w-sm text-[15px] leading-relaxed text-white/65">
               Have a role, a project in mind, or just want to say hello? Leave a message here and Vinay will reach back as soon as possible.
             </p>
           </div>
 
-          <div className="space-y-4 pt-8 relative z-10">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
-                <Mail className="w-4.5 h-4.5 text-teal-200" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-teal-200 tracking-wider">Email Me</div>
-                <a
-                  href={`mailto:${portfolio.profile?.email ?? ''}`}
-                  className="text-xs font-semibold hover:underline truncate block"
-                >
-                  {portfolio.profile?.email}
-                </a>
-              </div>
+          <div className="mt-10 space-y-3">
+            <a
+              href={`mailto:${portfolio.profile?.email ?? ''}`}
+              className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 transition-colors hover:border-white/25"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff5a2b] text-white">
+                <Mail className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Email Me</span>
+                <span className="block truncate text-sm font-medium">{portfolio.profile?.email}</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-white/40 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+            </a>
+            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                <MapPin className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Based In</span>
+                <span className="block text-sm font-medium">{portfolio.profile?.location}</span>
+              </span>
             </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
-                <User className="w-4.5 h-4.5 text-teal-200" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-teal-200 tracking-wider">Based In</div>
-                <span className="text-xs font-semibold block">{portfolio.profile?.location}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-white/10 mt-6 text-xs text-teal-100/70 font-medium relative z-10">
-            Typically responds in under 24 hours.
+            <p className="pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
+              ● Typically responds in under 24 hours.
+            </p>
           </div>
         </div>
 
         {/* Right column: Form */}
-        <div className="md:col-span-3 p-6 sm:p-8 flex flex-col justify-center">
-          {success ? (
-            <div className="space-y-4 text-center py-6 animate-fade-in">
-              <div className="w-16 h-16 bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/30 rounded-full flex items-center justify-center mx-auto text-teal-600 dark:text-teal-400 shadow-sm">
-                <Send className="w-6 h-6" />
-              </div>
-              <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-slate-800 dark:text-zinc-100">Message Sent Successfully!</h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                  Thank you for reaching out. I've received your message and will get back to you soon.
-                </p>
-              </div>
-              <button
-                onClick={() => setSuccess(false)}
-                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 active:bg-black dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm cursor-pointer"
+        <div className="flex flex-col justify-center p-8 sm:p-10">
+          <AnimatePresence mode="wait">
+            {success ? (
+              <motion.div
+                key="success"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-6 py-6 text-center"
               >
-                <span>Send Another Message</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider block">
-                  Your Name
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 dark:text-zinc-500" />
+                <motion.div
+                  initial={{ scale: 0, rotate: -45 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.1 }}
+                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent text-white shadow-[0_20px_50px_-15px_var(--accent)]"
+                >
+                  <Check className="h-9 w-9" strokeWidth={2.5} />
+                </motion.div>
+                <div className="space-y-2">
+                  <h3 className="font-display text-4xl text-fg">Message sent.</h3>
+                  <p className="mx-auto max-w-sm text-[14px] leading-relaxed text-muted">
+                    Thank you for reaching out. I've received your message and will get back to you soon.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSuccess(false)}
+                  className="group inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium text-fg transition-colors hover:border-fg cursor-pointer"
+                >
+                  <span>Send Another Message</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              </motion.div>
+            ) : (
+              <motion.form
+                key="form"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onSubmit={handleSubmit}
+                className="space-y-7"
+              >
+                <Field label="Your Name" index="01">
                   <input
                     type="text"
                     required
@@ -122,17 +157,11 @@ export const ContactPage: React.FC = () => {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Jane Doe"
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 rounded-xl text-sm text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition-all"
+                    className={inputClass}
                   />
-                </div>
-              </div>
+                </Field>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider block">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 dark:text-zinc-500" />
+                <Field label="Email Address" index="02">
                   <input
                     type="email"
                     required
@@ -140,17 +169,11 @@ export const ContactPage: React.FC = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="jane.doe@example.com"
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 rounded-xl text-sm text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition-all"
+                    className={inputClass}
                   />
-                </div>
-              </div>
+                </Field>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider block">
-                  Your Message
-                </label>
-                <div className="relative">
-                  <MessageSquare className="absolute left-3.5 top-3.5 w-4.5 h-4.5 text-slate-400 dark:text-zinc-500" />
+                <Field label="Your Message" index="03">
                   <textarea
                     required
                     rows={4}
@@ -158,29 +181,32 @@ export const ContactPage: React.FC = () => {
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Write your message here..."
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 rounded-xl text-sm text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition-all resize-none"
+                    className={`${inputClass} resize-none`}
                   />
-                </div>
-              </div>
+                </Field>
 
-              <button
-                type="submit"
-                disabled={isSubmitting || !name.trim() || !email.trim() || !message.trim()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 dark:disabled:bg-zinc-900 disabled:text-slate-400 dark:disabled:text-zinc-600 text-white rounded-xl text-sm font-semibold shadow-md shadow-teal-500/10 hover:shadow-teal-500/20 active:bg-teal-800 transition-all duration-200 cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>Submit Message</span>
-                    <CornerDownLeft className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !name.trim() || !email.trim() || !message.trim()}
+                  className="group relative flex w-full items-center justify-between overflow-hidden rounded-full bg-fg py-2 pl-6 pr-2 text-[15px] font-medium text-bg transition-all duration-300 hover:shadow-[0_15px_40px_-15px_var(--accent)] disabled:opacity-40 disabled:hover:shadow-none cursor-pointer"
+                >
+                  <span className="absolute inset-0 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover:scale-x-100 group-disabled:scale-x-0" />
+                  <span className="relative transition-colors group-hover:text-white group-disabled:text-bg">
+                    {isSubmitting ? 'Sending…' : 'Submit Message'}
+                  </span>
+                  <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-bg text-fg">
+                    {isSubmitting ? (
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-fg border-t-transparent" />
+                    ) : (
+                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" />
+                    )}
+                  </span>
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 };

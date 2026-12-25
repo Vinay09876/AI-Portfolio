@@ -1,19 +1,19 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
-import { Chat } from '../data/portfolio';
 import { Markdown } from './Markdown';
+import { LogoMark } from './Logo';
+import { SpotlightCard } from './ui';
 import {
   Menu,
   Sun,
   Moon,
-  Send,
   ArrowUp,
+  ArrowUpRight,
   Loader2,
   Sparkles,
-  MessageSquare,
-  ArrowRight,
   Briefcase,
   Terminal,
   Mail,
@@ -28,6 +28,22 @@ function isLongMessage(content: string): boolean {
   return content.length > 180 || content.split('\n').length > 3;
 }
 
+/** Animated hero orb behind the logo mark. */
+const HeroOrb: React.FC = () => (
+  <div className="relative mx-auto h-32 w-32 will-change-transform animate-float">
+    <div
+      className="absolute -inset-16 rounded-full opacity-80"
+      style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--accent) 45%, transparent), color-mix(in oklab, var(--violet) 18%, transparent) 60%, transparent)' }}
+    />
+    <div className="absolute inset-0 rounded-full border border-line-strong animate-spin-slower">
+      <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_12px_var(--accent)]" />
+    </div>
+    <div className="absolute inset-3 rounded-full border border-dashed border-line-strong animate-spin-slow [animation-direction:reverse]" />
+    <div className="absolute inset-6 flex items-center justify-center rounded-full bg-surface shadow-2xl">
+      <LogoMark size={44} />
+    </div>
+  </div>
+);
 
 export const ChatArea: React.FC = () => {
   const {
@@ -41,7 +57,8 @@ export const ChatArea: React.FC = () => {
     setTheme,
     createNewChat,
     mobileRightSidebarOpen,
-    setMobileRightSidebarOpen
+    setMobileRightSidebarOpen,
+    portfolio
   } = useApp();
 
   const [input, setInput] = useState('');
@@ -157,48 +174,63 @@ export const ChatArea: React.FC = () => {
     {
       text: "What projects have you worked on?",
       label: "Show projects",
-      icon: <Sparkles className="w-4 h-4 text-teal-500" />
+      icon: <Sparkles className="h-4 w-4" />
     },
     {
       text: "Tell me about your professional experience.",
       label: "Work history",
-      icon: <Briefcase className="w-4 h-4 text-indigo-500" />
+      icon: <Briefcase className="h-4 w-4" />
     },
     {
       text: "What are your technical skills?",
       label: "Tech stack",
-      icon: <Terminal className="w-4 h-4 text-rose-500" />
+      icon: <Terminal className="h-4 w-4" />
     },
     {
       text: "How can I contact you?",
       label: "Contact details",
-      icon: <Mail className="w-4 h-4 text-amber-500" />
+      icon: <Mail className="h-4 w-4" />
     }
   ];
 
+  const marqueeSkills = portfolio.skills.flatMap((cat) => cat.items);
+  const isEmpty = !activeChat || activeChat.messages.length === 0;
+
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-50 dark:bg-zinc-900/40 relative overflow-hidden">
+    <div className="relative flex h-full flex-1 flex-col overflow-hidden">
 
       {/* Header Bar */}
-      <header className="h-16 border-b border-slate-200 dark:border-zinc-900 bg-white dark:bg-zinc-950 flex items-center justify-between px-4 sm:px-6 shrink-0 z-30 select-none">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="glass z-30 flex h-16 shrink-0 select-none items-center justify-between border-b border-line px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           {/* Hamburger menu for Mobile/Tablet */}
           <button
             onClick={() => setMobileSidebarOpen(true)}
             id="mobile-menu-btn"
-            className="lg:hidden p-2 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+            className="lg:hidden rounded-lg p-2 text-muted transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
             title="Open sidebar"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="h-5 w-5" />
           </button>
 
-          <div className="flex flex-col min-w-0">
-            <h1 className="text-sm font-bold text-slate-800 dark:text-zinc-100 truncate">
-              {activeChat ? activeChat.title : "New Conversation"}
-            </h1>
-            <div className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
-              <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
+          <div className="flex min-w-0 flex-col">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={activeChat ? activeChat.title : 'new'}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25 }}
+                className="truncate text-[15px] font-semibold text-fg"
+              >
+                {activeChat ? activeChat.title : "New Conversation"}
+              </motion.p>
+            </AnimatePresence>
+            <div className="flex items-center gap-1.5">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inset-0 rounded-full bg-accent animate-ping-soft" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
+              </span>
+              <span className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
                 Vinay Ippakayala's AI Agent
               </span>
             </div>
@@ -206,140 +238,208 @@ export const ChatArea: React.FC = () => {
         </div>
 
         {/* Header Actions */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Resume Download Button */}
           <a
             href="/resume.pdf"
             download="Vinay_Ippakayala_Resume.pdf"
             id="header-resume-download-btn"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-50 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900/30 text-teal-700 dark:text-teal-400 text-xs font-semibold hover:bg-teal-100 dark:hover:bg-teal-950/50 hover:border-teal-200 dark:hover:border-teal-900/60 transition-colors cursor-pointer shrink-0"
+            className="group flex shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-1.5 text-[13px] font-medium text-fg transition-all hover:border-accent hover:bg-accent hover:text-white cursor-pointer"
             title="Download Resume"
           >
-            <FileDown className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline whitespace-nowrap">Resume</span>
+            <FileDown className="h-4 w-4 shrink-0 transition-transform group-hover:translate-y-0.5" />
+            <span className="hidden whitespace-nowrap sm:inline">Resume</span>
           </a>
 
           {/* Theme Toggle Button */}
           <button
             onClick={toggleTheme}
             id="header-theme-toggle-btn"
-            className="p-2 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+            className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
             title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
-            {theme === 'dark' ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme === 'dark' ? 'sun' : 'moon'}
+                initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                transition={{ duration: 0.25 }}
+                className="flex"
+              >
+                {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+              </motion.span>
+            </AnimatePresence>
           </button>
           {/* Right Sidebar Mobile Trigger */}
           <button
             onClick={() => setMobileRightSidebarOpen(!mobileRightSidebarOpen)}
             id="mobile-right-sidebar-toggle-btn"
-            className="lg:hidden p-2 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer flex items-center justify-center"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
             title="View Profile Summary"
           >
-            <User className="w-4.5 h-4.5" />
+            <User className="h-[18px] w-[18px]" />
           </button>
         </div>
       </header>
 
       {/* Message List Panel */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 space-y-6">
-        {!activeChat || activeChat.messages.length === 0 ? (
+      <div className="flex-1 overflow-y-auto overscroll-contain scrollbar-thin px-4 pb-40 pt-6 sm:px-6">
+        {isEmpty ? (
           /* Empty Chat Area / Starter Prompts Page */
-          <div className="max-w-2xl mx-auto h-full flex flex-col justify-center py-8">
-            <div className="text-center space-y-4 mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-teal-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-teal-500/10 mx-auto">
-                <Sparkles className="w-6 h-6 text-white animate-pulse" />
-              </div>
-              <div className="space-y-1.5">
-                <h2 className="text-xl font-extrabold text-slate-800 dark:text-zinc-100 tracking-tight">
-                  Ask anything about Vinay Ippakayala
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                  Hi, I'm Vinay's AI portfolio assistant. Grounded directly in Vinay's experience, projects, and skills dataset. Let's get started:
-                </p>
-              </div>
+          <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center py-6">
+            <div className="animate-pop">
+              <HeroOrb />
+            </div>
+
+            <div className="mt-10 space-y-5 text-center">
+              <h1 className="font-display text-[44px] leading-[0.95] tracking-tight text-fg sm:text-6xl md:text-7xl">
+                {['Ask', 'anything', 'about'].map((word, i) => (
+                  <span
+                    key={word}
+                    style={{ animationDelay: `${0.05 + i * 0.05}s` }}
+                    className="mr-[0.22em] inline-block animate-rise"
+                  >
+                    {word}
+                  </span>
+                ))}
+                <br />
+                <em
+                  style={{ animationDelay: '0.2s' }}
+                  className="text-gradient inline-block pr-2 animate-rise"
+                >
+                  Vinay Ippakayala.
+                </em>
+              </h1>
+              <p
+                style={{ animationDelay: '0.28s' }}
+                className="animate-rise mx-auto max-w-md text-[15px] leading-relaxed text-muted"
+              >
+                Hi, I'm Vinay's AI portfolio assistant — grounded directly in his real experience, projects and skills.
+                <span className="mt-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
+                  › pick a prompt or type below<span className="ml-0.5 inline-block h-3 w-[7px] translate-y-[1px] bg-accent animate-caret" />
+                </span>
+              </p>
             </div>
 
             {/* Prompt Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {starterPrompts.map((prompt, index) => (
-                <button
+                <div
                   key={index}
-                  onClick={() => handleSuggestionClick(prompt.text)}
-                  className="p-4 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900 rounded-xl hover:border-teal-500/60 dark:hover:border-teal-500/40 hover:shadow-md hover:shadow-slate-100 dark:hover:shadow-none text-left flex items-start gap-3 transition-all duration-250 cursor-pointer group"
+                  className="animate-rise"
+                  style={{ animationDelay: `${0.32 + index * 0.05}s` }}
                 >
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-900 group-hover:bg-teal-50 dark:group-hover:bg-teal-950/20 transition-colors shrink-0">
-                    {prompt.icon}
-                  </div>
-                  <div className="space-y-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">
-                      {prompt.label}
+                  <SpotlightCard
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSuggestionClick(prompt.text)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSuggestionClick(prompt.text);
+                      }
+                    }}
+                    className="group flex h-full cursor-pointer items-start gap-4 overflow-hidden rounded-2xl border border-line bg-surface/70 p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_20px_40px_-24px_rgba(0,0,0,0.35)]"
+                  >
+                    <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-bg text-muted transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+                      {prompt.icon}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-1">
-                      {prompt.text}
+                    <div className="relative z-10 min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14px] font-semibold text-fg">{prompt.label}</span>
+                        <span className="font-mono text-[10px] text-subtle">0{index + 1}</span>
+                      </div>
+                      <div className="line-clamp-1 text-[13px] text-muted">{prompt.text}</div>
                     </div>
-                  </div>
-                </button>
+                    <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 self-center text-subtle opacity-0 transition-all duration-300 -translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-accent group-hover:opacity-100" />
+                  </SpotlightCard>
+                </div>
               ))}
             </div>
+
+            {/* Skills marquee */}
+            {marqueeSkills.length > 0 && (
+              <div
+                style={{ animationDelay: '0.5s' }}
+                className="animate-rise mask-fade-x mt-12 overflow-hidden"
+              >
+                <div className="flex w-max will-change-transform animate-marquee gap-8 hover:[animation-play-state:paused]">
+                  {[...marqueeSkills, ...marqueeSkills].map((skill, i) => (
+                    <span key={i} className="flex items-center gap-8 whitespace-nowrap font-display text-xl italic text-subtle">
+                      {skill}
+                      <span className="h-1 w-1 rounded-full bg-accent/60" />
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           /* Active Thread Feed */
-          <div className="max-w-3xl mx-auto space-y-6">
+          <div className="mx-auto max-w-3xl space-y-7">
             {activeChat.messages.map((msg) => {
               const isUser = msg.role === 'user';
               return (
                 <div
                   key={msg.id}
-                  className={`flex gap-3.5 group ${isUser ? 'justify-end' : 'justify-start'}`}
+                  className={`animate-rise group flex gap-3.5 ${isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   {/* Assistant Avatar */}
                   {!isUser && (
-                    <div className="w-8.5 h-8.5 rounded-lg bg-gradient-to-tr from-teal-500 to-indigo-500 flex items-center justify-center text-white font-black text-xs shrink-0 shadow-md shadow-teal-500/5 select-none">
-                      AI
+                    <div className="mt-0.5 select-none">
+                      <LogoMark size={32} animated={false} />
                     </div>
                   )}
 
-                  <div className={`flex flex-col max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
+                  <div className={`flex max-w-[85%] flex-col ${isUser ? 'items-end' : 'items-start'}`}>
+                    {!isUser && (
+                      <span className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
+                        Vinay's Agent
+                      </span>
+                    )}
                     {editingMessageId === msg.id ? (
                       /* Inline Edit Mode */
-                      <div className="w-full min-w-[260px] rounded-2xl px-3 py-2.5 border border-teal-500 bg-white dark:bg-zinc-900 shadow-sm space-y-2">
-                        <textarea
-                          value={editingContent}
-                          onChange={(e) => setEditingContent(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              handleSaveEdit(activeChat!.id);
-                            }
-                            if (e.key === 'Escape') handleCancelEdit();
-                          }}
-                          rows={3}
-                          autoFocus
-                          className="w-full bg-transparent border-0 outline-none resize-none text-sm text-slate-800 dark:text-zinc-100"
-                        />
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={handleCancelEdit}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={() => handleSaveEdit(activeChat!.id)}
-                            disabled={!editingContent.trim()}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 dark:disabled:bg-zinc-800 disabled:text-slate-400 text-white transition-colors cursor-pointer"
-                          >
-                            Save & Submit
-                          </button>
+                      <div className="conic-border conic-spin w-full min-w-[280px] rounded-2xl p-px">
+                        <div className="space-y-2 rounded-[15px] bg-surface px-3.5 py-3">
+                          <textarea
+                            value={editingContent}
+                            onChange={(e) => setEditingContent(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSaveEdit(activeChat!.id);
+                              }
+                              if (e.key === 'Escape') handleCancelEdit();
+                            }}
+                            rows={3}
+                            autoFocus
+                            className="w-full resize-none border-0 bg-transparent text-[15px] text-fg outline-none"
+                          />
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={handleCancelEdit}
+                              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => handleSaveEdit(activeChat!.id)}
+                              disabled={!editingContent.trim()}
+                              className="rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                            >
+                              Save & Submit
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : (
                       <>
                         {/* Message Bubble container */}
-                        <div className={`rounded-2xl px-4 py-3 shadow-xs border text-sm leading-relaxed transition-all duration-300
+                        <div className={`text-[15px] leading-relaxed transition-all duration-300
                           ${isUser
-                            ? 'bg-slate-900 dark:bg-zinc-800 text-white border-transparent'
-                            : 'bg-white dark:bg-zinc-950 text-slate-800 dark:text-zinc-200 border-slate-200/60 dark:border-zinc-900'
+                            ? 'rounded-[22px] rounded-br-md bg-fg px-4.5 py-3 text-bg shadow-[0_10px_30px_-15px_rgba(0,0,0,0.5)]'
+                            : 'rounded-[22px] rounded-tl-md border border-line bg-surface/80 px-5 py-4 text-fg'
                           }`}
                         >
                           {isUser ? (
@@ -353,7 +453,7 @@ export const ChatArea: React.FC = () => {
                               {isLongMessage(msg.content) && (
                                 <button
                                   onClick={() => toggleMessageExpanded(msg.id)}
-                                  className="mt-1.5 text-[11px] font-semibold text-teal-300 hover:text-teal-200 underline underline-offset-2 cursor-pointer"
+                                  className="mt-1.5 font-mono text-[11px] uppercase tracking-wider text-accent underline-offset-4 hover:underline cursor-pointer"
                                 >
                                   {expandedMessages.has(msg.id) ? 'Show less' : 'Show more'}
                                 </button>
@@ -365,25 +465,25 @@ export const ChatArea: React.FC = () => {
                         </div>
 
                         {/* Hover Action Row */}
-                        <div className="flex items-center gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                        <div className="mt-1.5 flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                           <button
                             onClick={() => handleCopy(msg.content, msg.id)}
-                            className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                            className="flex items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[10px] uppercase tracking-wider text-subtle transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
                             title="Copy"
                           >
                             {copiedMessageId === msg.id ? (
-                              <Check className="w-3.5 h-3.5 text-teal-500" />
+                              <Check className="h-3.5 w-3.5 text-accent" />
                             ) : (
-                              <Copy className="w-3.5 h-3.5" />
+                              <Copy className="h-3.5 w-3.5" />
                             )}
                           </button>
                           {isUser && (
                             <button
                               onClick={() => handleStartEdit(msg.id, msg.content)}
-                              className="p-1 rounded text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                              className="rounded-md px-1.5 py-1 text-subtle transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
                               title="Edit and resend"
                             >
-                              <Pencil className="w-3.5 h-3.5" />
+                              <Pencil className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
@@ -391,21 +491,34 @@ export const ChatArea: React.FC = () => {
                     )}
                   </div>
                 </div>
-
-
               );
             })}
 
             {/* AI Generation/Thinking Bubble */}
             {isGenerating && (
-              <div className="flex gap-3.5 justify-start animate-pulse">
-                <div className="w-8.5 h-8.5 rounded-lg bg-gradient-to-tr from-teal-500 to-indigo-500 flex items-center justify-center text-white font-black text-xs shrink-0 shadow-md shadow-teal-500/5 select-none">
-                  AI
+              <div className="animate-rise flex justify-start gap-3.5">
+                <div className="relative mt-0.5 select-none">
+                  <span className="absolute -inset-1 rounded-[35%] animate-spin-slow" style={{ background: 'conic-gradient(var(--accent), transparent 60%)' }} />
+                  <span className="relative block rounded-[30%] bg-bg p-[2px]">
+                    <LogoMark size={28} animated={false} />
+                  </span>
                 </div>
-                <div className="bg-white dark:bg-zinc-950 border border-slate-200/60 dark:border-zinc-900 rounded-2xl px-5 py-4 flex items-center gap-1.5 shadow-xs">
-                  <div className="w-2 h-2 bg-teal-500 dark:bg-teal-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                  <div className="w-2 h-2 bg-teal-500 dark:bg-teal-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                  <div className="w-2 h-2 bg-teal-500 dark:bg-teal-400 rounded-full animate-bounce" />
+                <div className="flex flex-col items-start">
+                  <span className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
+                    Vinay's Agent
+                  </span>
+                  <div className="flex items-center gap-3 rounded-[22px] rounded-tl-md border border-line bg-surface/80 px-5 py-3.5">
+                    <div className="flex items-center gap-1">
+                      {[0, 1, 2].map((i) => (
+                        <span
+                          key={i}
+                          className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce"
+                          style={{ animationDelay: `${i * 0.15 - 0.3}s` }}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-shimmer font-mono text-[11px] uppercase tracking-[0.16em]">Thinking</span>
+                  </div>
                 </div>
               </div>
             )}
@@ -415,33 +528,45 @@ export const ChatArea: React.FC = () => {
         )}
       </div>
 
-      {/* Sticky Input Bar Panel */}
-      <div className="p-4 sm:p-6 shrink-0 border-t border-slate-200 dark:border-zinc-900 bg-white dark:bg-zinc-950">
-        <div className="max-w-3xl mx-auto relative flex items-end bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800/80 rounded-2xl px-4 py-2.5 transition-all focus-within:ring-2 focus-within:ring-teal-500/20 focus-within:border-teal-500">
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask me about projects, skills, experience, or contact details..."
-            disabled={isGenerating}
-            className="flex-1 bg-transparent border-0 outline-0 ring-0 focus:outline-none focus:ring-0 text-slate-800 dark:text-zinc-100 placeholder-slate-400 dark:placeholder-zinc-600 text-sm max-h-[180px] py-1 resize-none font-medium pr-10"
-          />
+      {/* Floating Input Bar Panel */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg via-bg/85 to-transparent px-4 pb-4 pt-12 sm:px-6 sm:pb-6">
+        <div className="pointer-events-auto mx-auto max-w-3xl">
+          <div className="group/composer relative rounded-[22px] p-px">
+            {/* Animated gradient border on focus */}
+            <div className="conic-border absolute inset-0 rounded-[22px] opacity-0 transition-opacity duration-500 group-focus-within/composer:opacity-100 group-focus-within/composer:conic-spin" />
+            <div className="absolute inset-0 rounded-[22px] border border-line-strong transition-opacity group-focus-within/composer:opacity-0" />
+            <div className="relative flex items-end rounded-[21px] bg-surface px-4 py-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]">
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask me about projects, skills, experience, or contact details..."
+                disabled={isGenerating}
+                className="max-h-[180px] flex-1 resize-none border-0 bg-transparent py-1.5 pr-12 text-[15px] text-fg outline-0 ring-0 placeholder:text-subtle focus:outline-none focus:ring-0"
+              />
 
-          <button
-            onClick={handleSend}
-            disabled={!input.trim() || isGenerating}
-            id="chat-send-btn"
-            className="absolute right-3.5 bottom-3 p-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 dark:disabled:bg-zinc-800 disabled:text-slate-400 dark:disabled:text-zinc-600 text-white transition-all cursor-pointer shadow-sm"
-            title="Send Message"
-          >
-            {isGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <ArrowUp className="w-4 h-4 font-black" />
-            )}
-          </button>
+              <button
+                onClick={handleSend}
+                disabled={!input.trim() || isGenerating}
+                id="chat-send-btn"
+                className="absolute bottom-2.5 right-2.5 flex h-9 w-9 items-center justify-center rounded-[14px] bg-accent text-white shadow-[0_6px_20px_-6px_var(--accent)] transition-all duration-300 hover:scale-105 active:scale-95 disabled:bg-surface-2 disabled:text-subtle disabled:shadow-none disabled:hover:scale-100 cursor-pointer"
+                title="Send Message"
+              >
+                {isGenerating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="mt-2 hidden items-center justify-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle sm:flex">
+            <span><kbd className="rounded border border-line bg-surface px-1 py-px">↵</kbd> send</span>
+            <span className="h-1 w-1 rounded-full bg-line-strong" />
+            <span><kbd className="rounded border border-line bg-surface px-1 py-px">⇧ ↵</kbd> new line</span>
+          </div>
         </div>
       </div>
     </div>

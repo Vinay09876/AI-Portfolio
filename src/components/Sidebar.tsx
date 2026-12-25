@@ -3,26 +3,50 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { Chat } from '../data/portfolio';
+import { LogoMark } from './Logo';
 import {
   MessageSquare,
   Plus,
   Mail,
-  MessageCircle,
   Settings,
   Trash2,
   Edit2,
   Check,
   X,
-  ChevronLeft,
-  ChevronRight,
-  CircleDot,
+  PanelLeftClose,
+  PanelLeftOpen,
   HeartHandshake,
   FolderCode,
   Briefcase,
-  User
+  User,
+  type LucideIcon
 } from 'lucide-react';
+
+interface NavItem {
+  href: string;
+  id: string;
+  title: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: '/', id: 'sidebar-tab-chat', title: 'Assistant Chat', label: 'AI Assistant', icon: MessageSquare },
+  { href: '/projects', id: 'sidebar-tab-projects', title: 'My Projects', label: 'Projects', icon: FolderCode },
+  { href: '/experience', id: 'sidebar-tab-experience', title: 'Work Experience', label: 'Experience', icon: Briefcase },
+  { href: '/about', id: 'sidebar-tab-about', title: 'About Me', label: 'About', icon: User },
+  { href: '/contact', id: 'sidebar-tab-contact', title: 'Contact Me', label: 'Contact Vinay', icon: Mail },
+  { href: '/feedback', id: 'sidebar-tab-feedback', title: 'Send Feedback', label: 'Feedback', icon: HeartHandshake },
+];
+
+const Tip: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md bg-fg px-2.5 py-1 font-mono text-[11px] text-bg opacity-0 shadow-lg transition-all duration-200 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100">
+    {children}
+  </span>
+);
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
@@ -108,25 +132,16 @@ export const Sidebar: React.FC = () => {
   };
 
   const groupedChats = groupChats();
+  const expanded = sidebarExpanded || mobileSidebarOpen;
 
-  const sidebarWidthClass = sidebarExpanded ? 'w-[260px]' : 'w-[72px]';
-
-  // Common navigation styles
-  const getNavClass = (href: string) => {
-    const isActive = pathname === href;
-    return `w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative
-      ${isActive
-        ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-400 border border-teal-100/30 dark:border-teal-900/30 shadow-sm'
-        : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-100'
-      }`;
-  };
+  const sidebarWidthClass = sidebarExpanded ? 'w-[272px]' : 'w-[76px]';
 
   return (
     <>
       {/* Sidebar overlay for Mobile Backdrop */}
       {mobileSidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 lg:hidden animate-fade-in"
           onClick={() => setMobileSidebarOpen(false)}
           id="mobile-sidebar-backdrop"
         />
@@ -135,191 +150,143 @@ export const Sidebar: React.FC = () => {
       {/* Sidebar Container */}
       <aside
         id="app-sidebar"
-        className={`fixed inset-y-0 left-0 bg-white dark:bg-zinc-950 border-r border-slate-200 dark:border-zinc-900 z-50 flex flex-col transition-all duration-300 ease-in-out
-          lg:static ${sidebarWidthClass}
-          ${mobileSidebarOpen ? 'translate-x-0 w-[280px]' : '-translate-x-full lg:translate-x-0'}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-surface transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+          lg:static lg:bg-surface/85 ${sidebarWidthClass}
+          ${mobileSidebarOpen ? 'translate-x-0 w-[288px]' : '-translate-x-full lg:translate-x-0'}
         `}
       >
         {/* Top Header Section */}
-        <div className="flex items-center justify-between p-3.5 border-b border-slate-100 dark:border-zinc-900 min-h-[64px]">
-          {sidebarExpanded || mobileSidebarOpen ? (
-            <div className="flex items-center gap-2.5 pl-1.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-teal-500 to-indigo-500 flex items-center justify-center shadow-md shadow-teal-500/10 text-white font-bold text-sm shrink-0">
-                VI
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm font-semibold text-slate-800 dark:text-zinc-100 truncate">
+        <div className={`flex min-h-[68px] items-center px-4 ${expanded ? 'justify-between' : 'justify-center'}`}>
+          {expanded ? (
+            <Link href="/" onClick={() => setMobileSidebarOpen(false)} className="group flex min-w-0 items-center gap-3">
+              <LogoMark size={34} className="transition-transform duration-500 group-hover:-rotate-6" />
+              <div className="flex min-w-0 flex-col leading-none">
+                <span className="truncate font-display text-[19px] text-fg">
                   {portfolio.profile?.name ?? 'Loading...'}
                 </span>
-                <span className="text-xs font-medium text-slate-400 dark:text-zinc-500 truncate">
+                <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">
                   AI Portfolio
                 </span>
               </div>
-            </div>
+            </Link>
           ) : (
-            <div className="w-full flex justify-center">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-teal-500 to-indigo-500 flex items-center justify-center shadow-md shadow-teal-500/10 text-white font-bold text-sm shrink-0">
-                VI
-              </div>
-            </div>
+            <button
+              onClick={() => setSidebarExpanded(true)}
+              className="group relative hidden lg:block cursor-pointer"
+              title="Expand Sidebar"
+            >
+              <LogoMark size={36} />
+            </button>
           )}
 
           {/* Toggle Button for Desktop */}
-          <button
-            onClick={() => setSidebarExpanded(!sidebarExpanded)}
-            id="sidebar-toggle-btn"
-            className="hidden lg:flex items-center justify-center p-1.5 rounded-md text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
-            title={sidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
-          >
-            {sidebarExpanded ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-          </button>
+          {expanded && (
+            <button
+              onClick={() => setSidebarExpanded(!sidebarExpanded)}
+              id="sidebar-toggle-btn"
+              className="hidden lg:flex items-center justify-center rounded-lg p-1.5 text-subtle transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
+              title={sidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
+            >
+              {sidebarExpanded ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+            </button>
+          )}
 
           {/* Close Button for Mobile Drawer */}
           <button
             onClick={() => setMobileSidebarOpen(false)}
             id="sidebar-close-mobile-btn"
-            className="lg:hidden flex items-center justify-center p-1.5 rounded-md text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
+            className="lg:hidden flex items-center justify-center rounded-lg p-1.5 text-subtle transition-colors hover:bg-surface-2 hover:text-fg"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Action Button Section */}
-        <div className="p-3.5 space-y-2 shrink-0">
+        <div className="shrink-0 space-y-1 px-3 pb-3">
           <button
             onClick={() => {
               createNewChat();
               setMobileSidebarOpen(false);
             }}
             id="new-chat-btn"
-            className={`w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-300 cursor-pointer shadow-sm
-              ${sidebarExpanded || mobileSidebarOpen
-                ? 'bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white shadow-teal-500/10'
-                : 'bg-teal-600 hover:bg-teal-700 text-white w-10 h-10 mx-auto p-0 rounded-lg'
+            className={`group relative flex items-center overflow-hidden bg-fg text-bg font-medium transition-all duration-300 cursor-pointer hover:shadow-[0_8px_30px_-8px_var(--accent)]
+              ${expanded
+                ? 'w-full gap-3 rounded-xl py-2.5 pl-2.5 pr-4 text-sm'
+                : 'mx-auto h-11 w-11 justify-center rounded-xl'
               }`}
             title="Start New Chat"
           >
-            <Plus className="w-4 h-4 shrink-0" />
-            {(sidebarExpanded || mobileSidebarOpen) && <span>New Chat</span>}
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+            <span className={`flex items-center justify-center rounded-lg bg-accent text-white transition-transform duration-300 group-hover:rotate-90 ${expanded ? 'h-7 w-7' : 'h-7 w-7'}`}>
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            </span>
+            {expanded && <span>New Chat</span>}
           </button>
 
           {/* Core Tabs Menu */}
-          <div className="pt-2 space-y-1">
-            <Link
-              href="/"
-              onClick={() => setMobileSidebarOpen(false)}
-              id="sidebar-tab-chat"
-              className={getNavClass('/')}
-              title="Assistant Chat"
-            >
-              <MessageSquare className="w-4 h-4 shrink-0 text-teal-500 dark:text-teal-400" />
-              {(sidebarExpanded || mobileSidebarOpen) ? (
-                <span>AI Assistant</span>
-              ) : (
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  AI Assistant
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/projects"
-              onClick={() => setMobileSidebarOpen(false)}
-              id="sidebar-tab-projects"
-              className={getNavClass('/projects')}
-              title="My Projects"
-            >
-              <FolderCode className="w-4 h-4 shrink-0 text-violet-500 dark:text-violet-400" />
-              {(sidebarExpanded || mobileSidebarOpen) ? (
-                <span>Projects</span>
-              ) : (
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  Projects
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/experience"
-              onClick={() => setMobileSidebarOpen(false)}
-              id="sidebar-tab-experience"
-              className={getNavClass('/experience')}
-              title="Work Experience"
-            >
-              <Briefcase className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
-              {(sidebarExpanded || mobileSidebarOpen) ? (
-                <span>Experience</span>
-              ) : (
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  Experience
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/about"
-              onClick={() => setMobileSidebarOpen(false)}
-              id="sidebar-tab-about"
-              className={getNavClass('/about')}
-              title="About Me"
-            >
-              <User className="w-4 h-4 shrink-0 text-blue-500 dark:text-blue-400" />
-              {(sidebarExpanded || mobileSidebarOpen) ? (
-                <span>About</span>
-              ) : (
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  About
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/contact"
-              onClick={() => setMobileSidebarOpen(false)}
-              id="sidebar-tab-contact"
-              className={getNavClass('/contact')}
-              title="Contact Me"
-            >
-              <Mail className="w-4 h-4 shrink-0 text-indigo-500 dark:text-indigo-400" />
-              {(sidebarExpanded || mobileSidebarOpen) ? (
-                <span>Contact Vinay</span>
-              ) : (
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  Contact Vinay
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/feedback"
-              onClick={() => setMobileSidebarOpen(false)}
-              id="sidebar-tab-feedback"
-              className={getNavClass('/feedback')}
-              title="Send Feedback"
-            >
-              <HeartHandshake className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" />
-              {(sidebarExpanded || mobileSidebarOpen) ? (
-                <span>Feedback</span>
-              ) : (
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  Feedback
-                </span>
-              )}
-            </Link>
-          </div>
+          <nav className="space-y-0.5 pt-4">
+            {expanded && (
+              <div className="px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">Navigate</div>
+            )}
+            {NAV_ITEMS.map((item, idx) => {
+              const isActive = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileSidebarOpen(false)}
+                  id={item.id}
+                  title={item.title}
+                  className={`group relative flex items-center rounded-xl text-sm transition-colors duration-200
+                    ${expanded ? 'gap-3 px-3 py-2.5' : 'mx-auto h-11 w-11 justify-center'}
+                    ${isActive ? 'text-fg' : 'text-muted hover:text-fg'}`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="absolute inset-0 rounded-xl border border-line bg-surface shadow-[0_1px_0_0_var(--line)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  {isActive && expanded && (
+                    <motion.span
+                      layoutId="sidebar-active-bar"
+                      className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-accent"
+                    />
+                  )}
+                  <Icon
+                    className={`relative h-[18px] w-[18px] shrink-0 transition-all duration-300 group-hover:scale-110 ${isActive ? 'text-accent' : ''}`}
+                    strokeWidth={isActive ? 2.2 : 1.8}
+                  />
+                  {expanded ? (
+                    <>
+                      <span className="relative flex-1 font-medium">{item.label}</span>
+                      <span className={`relative font-mono text-[10px] transition-colors ${isActive ? 'text-accent' : 'text-subtle/70 group-hover:text-subtle'}`}>
+                        0{idx + 1}
+                      </span>
+                    </>
+                  ) : (
+                    <Tip>{item.label}</Tip>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
         {/* Middle Section: Scrollable Chat History List */}
-        <div className="flex-1 overflow-y-auto px-3 py-1 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-zinc-800">
-          {(sidebarExpanded || mobileSidebarOpen) ? (
-            <div className="space-y-4">
+        <div className={`flex-1 px-3 py-2 scrollbar-thin ${expanded ? 'overflow-y-auto' : 'overflow-visible'}`}>
+          {expanded ? (
+            <div className="space-y-5">
               {Object.entries(groupedChats).map(([groupName, groupChatsList]) => {
                 if (groupChatsList.length === 0) return null;
 
                 return (
-                  <div key={groupName} className="space-y-1.5">
-                    <h5 className="px-2.5 text-[11px] font-bold tracking-wider text-slate-400 dark:text-zinc-500 uppercase">
+                  <div key={groupName} className="space-y-1">
+                    <h5 className="flex items-center gap-2 px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">
                       {groupName}
+                      <span className="h-px flex-1 bg-line" />
                     </h5>
                     <div className="space-y-0.5">
                       {groupChatsList.map((chat) => {
@@ -330,14 +297,16 @@ export const Sidebar: React.FC = () => {
                           <div
                             key={chat.id}
                             onClick={() => handleSelectChat(chat.id)}
-                            className={`group/item flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-all duration-150 relative
+                            className={`group/item relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-2 text-[13px] cursor-pointer transition-all duration-150
                               ${isSelected
-                                ? 'bg-slate-100 dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 font-semibold'
-                                : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-900/40 hover:text-slate-900 dark:hover:text-zinc-200'
+                                ? 'bg-surface-2/80 text-fg'
+                                : 'text-muted hover:bg-surface-2/50 hover:text-fg'
                               }`}
                           >
-                            <div className="flex items-center gap-2 min-w-0 flex-1">
-                              <MessageCircle className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-teal-500' : 'text-slate-400'}`} />
+                            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${isSelected ? 'bg-accent' : 'bg-line-strong group-hover/item:bg-subtle'}`}
+                              />
                               {isEditing ? (
                                 <input
                                   type="text"
@@ -348,7 +317,7 @@ export const Sidebar: React.FC = () => {
                                     if (e.key === 'Enter') handleSaveRename(e as any, chat.id);
                                     if (e.key === 'Escape') handleCancelRename(e as any);
                                   }}
-                                  className="bg-white dark:bg-zinc-800 text-slate-800 dark:text-zinc-100 border border-teal-500 rounded px-1.5 py-0.5 w-full focus:outline-none text-[11px]"
+                                  className="w-full rounded-md border border-accent bg-surface px-1.5 py-0.5 text-[12px] text-fg focus:outline-none"
                                   autoFocus
                                 />
                               ) : (
@@ -358,40 +327,40 @@ export const Sidebar: React.FC = () => {
 
                             {/* Hover Actions */}
                             {!isEditing && (
-                              <div className="absolute right-1.5 top-1/2 -translate-y-1/2 hidden group-hover/item:flex items-center gap-1 bg-gradient-to-l from-slate-50 via-slate-50 to-transparent pl-4 dark:from-zinc-950 dark:via-zinc-950 h-full">
+                              <div className="absolute right-1 top-1/2 hidden h-full -translate-y-1/2 items-center gap-0.5 bg-gradient-to-l from-surface-2 via-surface-2 to-transparent pl-6 pr-1 group-hover/item:flex">
                                 <button
                                   onClick={(e) => handleStartRename(e, chat)}
-                                  className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-800 transition-colors"
+                                  className="rounded-md p-1 text-subtle transition-colors hover:bg-surface hover:text-fg"
                                   title="Rename chat"
                                 >
-                                  <Edit2 className="w-3 h-3" />
+                                  <Edit2 className="h-3 w-3" />
                                 </button>
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     deleteChat(chat.id);
                                   }}
-                                  className="p-1 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-200 dark:hover:bg-zinc-800 transition-colors"
+                                  className="rounded-md p-1 text-subtle transition-colors hover:bg-surface hover:text-accent"
                                   title="Delete chat"
                                 >
-                                  <Trash2 className="w-3 h-3" />
+                                  <Trash2 className="h-3 w-3" />
                                 </button>
                               </div>
                             )}
 
                             {isEditing && (
-                              <div className="flex items-center gap-0.5 shrink-0 ml-1">
+                              <div className="ml-1 flex shrink-0 items-center gap-0.5">
                                 <button
                                   onClick={(e) => handleSaveRename(e, chat.id)}
-                                  className="p-1 rounded bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-400 hover:bg-teal-200 transition-colors"
+                                  className="rounded-md bg-accent p-1 text-white transition-opacity hover:opacity-90"
                                 >
-                                  <Check className="w-3 h-3" />
+                                  <Check className="h-3 w-3" />
                                 </button>
                                 <button
                                   onClick={handleCancelRename}
-                                  className="p-1 rounded bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 hover:bg-slate-200 transition-colors"
+                                  className="rounded-md bg-surface p-1 text-muted transition-colors hover:text-fg"
                                 >
-                                  <X className="w-3 h-3" />
+                                  <X className="h-3 w-3" />
                                 </button>
                               </div>
                             )}
@@ -404,32 +373,31 @@ export const Sidebar: React.FC = () => {
               })}
 
               {chats.length === 0 && (
-                <div className="text-center py-6 px-4">
-                  <p className="text-xs text-slate-400 dark:text-zinc-500 font-medium">No chat history. Start a new conversation!</p>
+                <div className="mx-1 rounded-xl border border-dashed border-line-strong px-4 py-6 text-center">
+                  <p className="font-display text-lg italic text-muted">Nothing here yet.</p>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-subtle">No chat history. Start a new conversation!</p>
                 </div>
               )}
             </div>
           ) : (
             // Collapsed view icons representation
-            <div className="flex flex-col items-center gap-3.5 py-4">
-              <span className="w-6 h-px bg-slate-200 dark:bg-zinc-800 block" />
+            <div className="flex flex-col items-center gap-3 py-3">
+              <span className="block h-px w-6 bg-line-strong" />
               {chats.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {chats.slice(0, 5).map((chat) => {
                     const isSelected = activeChatId === chat.id && pathname === '/';
                     return (
                       <button
                         key={chat.id}
                         onClick={() => handleSelectChat(chat.id)}
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200 group relative
+                        className={`group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200
                           ${isSelected
-                            ? 'bg-slate-100 dark:bg-zinc-900 text-teal-500'
-                            : 'text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-900 hover:text-slate-800 dark:hover:text-zinc-200'}`}
+                            ? 'bg-surface-2 text-accent'
+                            : 'text-subtle hover:bg-surface-2 hover:text-fg'}`}
                       >
-                        <MessageSquare className="w-4 h-4" />
-                        <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap shadow-md">
-                          {chat.title}
-                        </span>
+                        <MessageSquare className="h-4 w-4" />
+                        <Tip>{chat.title}</Tip>
                       </button>
                     );
                   })}
@@ -440,29 +408,29 @@ export const Sidebar: React.FC = () => {
         </div>
 
         {/* Sticky Bottom Section */}
-        <div className="p-3.5 border-t border-slate-100 dark:border-zinc-900 shrink-0 bg-white dark:bg-zinc-950">
-          {(sidebarExpanded || mobileSidebarOpen) ? (
-            <div className="flex items-center justify-between gap-2.5">
+        <div className="shrink-0 border-t border-line p-3">
+          {expanded ? (
+            <div className="flex items-center justify-between gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-surface-2/50">
               <div className="flex items-center gap-2.5 overflow-hidden">
-                {portfolio.profile?.avatar_url ? (
-                  <img
-                    src={portfolio.profile.avatar_url}
-                    alt={portfolio.profile.name}
-                    className="w-8.5 h-8.5 rounded-full object-cover border border-slate-100 dark:border-zinc-800 shadow-sm"
-                  />
-                ) : (
-                  <div className="w-8.5 h-8.5 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 shadow-sm" />
-                )}
-                <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate">
+                <div className="relative">
+                  {portfolio.profile?.avatar_url ? (
+                    <img
+                      src={portfolio.profile.avatar_url}
+                      alt={portfolio.profile.name}
+                      className="h-9 w-9 rounded-full object-cover ring-2 ring-line"
+                    />
+                  ) : (
+                    <div className="h-9 w-9 rounded-full bg-surface-2 ring-2 ring-line" />
+                  )}
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-accent" />
+                </div>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate text-[13px] font-semibold text-fg">
                     Visitor Account
                   </span>
-                  <div className="flex items-center gap-1">
-                    <CircleDot className="w-2.5 h-2.5 text-teal-500 fill-teal-500 shrink-0 animate-pulse" />
-                    <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
-                      Connected
-                    </span>
-                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-subtle">
+                    Connected
+                  </span>
                 </div>
               </div>
 
@@ -470,36 +438,34 @@ export const Sidebar: React.FC = () => {
               <button
                 onClick={() => setSettingsOpen(true)}
                 id="sidebar-settings-btn"
-                className="p-2 rounded-lg text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-zinc-900 hover:text-slate-800 dark:hover:text-zinc-200 transition-all cursor-pointer"
+                className="rounded-lg p-2 text-subtle transition-all hover:bg-surface hover:text-fg cursor-pointer"
                 title="Settings"
               >
-                <Settings className="w-4.5 h-4.5" />
+                <Settings className="h-[18px] w-[18px] transition-transform duration-500 hover:rotate-90" />
               </button>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-2.5">
               {portfolio.profile?.avatar_url ? (
                 <img
                   src={portfolio.profile.avatar_url}
                   alt={portfolio.profile.name}
-                  className="w-9 h-9 rounded-full object-cover border border-slate-100 dark:border-zinc-800 shadow-sm"
+                  className="h-9 w-9 rounded-full object-cover ring-2 ring-line"
                   title="Visitor Account"
                 />
               ) : (
                 <div
-                  className="w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800 shadow-sm"
+                  className="h-9 w-9 rounded-full bg-surface-2 ring-2 ring-line"
                   title="Visitor Account"
                 />
               )}
               <button
                 onClick={() => setSettingsOpen(true)}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-900 hover:text-slate-800 dark:hover:text-zinc-200 transition-all cursor-pointer relative group"
+                className="group relative flex h-10 w-10 items-center justify-center rounded-xl text-subtle transition-all hover:bg-surface-2 hover:text-fg cursor-pointer"
                 title="Settings"
               >
-                <Settings className="w-4.5 h-4.5" />
-                <span className="absolute left-16 bg-slate-800 text-white text-xs py-1 px-2.5 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                  Settings
-                </span>
+                <Settings className="h-[18px] w-[18px] transition-transform duration-500 group-hover:rotate-90" />
+                <Tip>Settings</Tip>
               </button>
             </div>
           )}

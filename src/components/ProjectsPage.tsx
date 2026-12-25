@@ -2,7 +2,42 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { ExternalLink, Github, Sparkles, Code } from 'lucide-react';
+import { ArrowUpRight, Github, Plus, Minus } from 'lucide-react';
+import { PageHeader, PageShell, SpotlightCard, Chip } from './ui';
+
+// Deterministic generative cover for projects without an image
+const COVER_PALETTES = [
+    ['var(--accent)', 'var(--amber)'],
+    ['var(--violet)', 'var(--accent)'],
+    ['var(--amber)', 'var(--violet)'],
+];
+
+const GeneratedCover: React.FC<{ title: string; index: number }> = ({ title, index }) => {
+    const [a, b] = COVER_PALETTES[index % COVER_PALETTES.length];
+    const initials = title
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('');
+    return (
+        <div className="relative h-full w-full overflow-hidden bg-surface-2">
+            <div
+                className="absolute -left-1/4 -top-1/3 h-[130%] w-[80%] rounded-full opacity-70 blur-3xl transition-transform duration-[1.2s] group-hover:translate-x-[15%]"
+                style={{ background: `radial-gradient(circle, ${a}, transparent 65%)` }}
+            />
+            <div
+                className="absolute -bottom-1/3 -right-1/4 h-[120%] w-[70%] rounded-full opacity-60 blur-3xl transition-transform duration-[1.2s] group-hover:-translate-x-[15%]"
+                style={{ background: `radial-gradient(circle, ${b}, transparent 65%)` }}
+            />
+            <div className="absolute inset-0 bg-grid opacity-40" />
+            <div className="absolute inset-0 grain" />
+            <span className="absolute bottom-3 right-5 font-display text-[7rem] italic leading-none text-fg/85 transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-105">
+                {initials}
+            </span>
+        </div>
+    );
+};
 
 export const ProjectsPage: React.FC = () => {
     const { portfolio } = useApp();
@@ -12,153 +47,159 @@ export const ProjectsPage: React.FC = () => {
     const visibleProjects = showAll ? projects : projects.slice(0, 4);
 
     return (
-        <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-zinc-900/40 p-4 sm:p-6 lg:p-8">
-            <div className="max-w-5xl mx-auto space-y-8 py-4">
+        <PageShell className="max-w-6xl">
+            <div className="space-y-14">
                 {/* Page Header */}
-                <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 border border-teal-100/30 dark:border-teal-900/30 text-teal-600 dark:text-teal-400 text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1">
-                            <Sparkles className="w-3 h-3" />
-                            Portfolio
-                        </span>
-                    </div>
-                    <h1 className="text-3xl font-black tracking-tight text-slate-800 dark:text-zinc-100 md:text-4xl">
-                        Featured Projects
-                    </h1>
-                    <p className="text-sm md:text-base text-slate-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
-                        A curated selection of applications and systems I have designed and engineered, showcasing modern full-stack methodologies, AI integrations, and real-time collaborative state.
-                    </p>
-                </div>
+                <PageHeader
+                    eyebrow="Portfolio · Selected work"
+                    title={<>Featured <em className="text-gradient pr-2">projects</em></>}
+                    description="A curated selection of applications and systems I have designed and engineered, showcasing modern full-stack methodologies, AI integrations, and real-time collaborative state."
+                    aside={
+                        <div className="flex items-baseline gap-2 font-mono text-subtle">
+                            <span className="font-display text-7xl not-italic leading-none text-fg">
+                                {String(projects.length).padStart(2, '0')}
+                            </span>
+                            <span className="text-[11px] uppercase tracking-[0.2em]">Projects</span>
+                        </div>
+                    }
+                />
 
                 {/* Projects Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {visibleProjects.map((project) => (
-                        <div
-                            key={project.id}
-                            className="group flex flex-col bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden"
-                        >
-                            {/* Project Image Panel */}
-                            <div className="relative aspect-video w-full overflow-hidden bg-slate-100 dark:bg-zinc-900 border-b border-slate-100 dark:border-zinc-900">
-                                {project.image_url ? (
-                                    <img
-                                        src={project.image_url}
-                                        alt={project.title}
-                                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                                        referrerPolicy="no-referrer"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-zinc-900 dark:to-zinc-800">
-                                        <Code className="w-8 h-8 text-slate-300 dark:text-zinc-700" />
-                                    </div>
-                                )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                                    <div className="flex gap-2">
-                                        {project.live_url && (
-                                            <a
-                                                href={project.live_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="bg-white/90 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-white transition-colors"
-                                            >
-                                                <ExternalLink className="w-3.5 h-3.5" />
-                                                Live Demo
-                                            </a>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        {visibleProjects.map((project, index) => (
+                            <div
+                                key={project.id}
+                                className="animate-rise [content-visibility:auto] [contain-intrinsic-size:auto_640px]"
+                                style={{ animationDelay: `${(index % 4) * 0.04}s` }}
+                            >
+                                <SpotlightCard
+                                    as="article"
+                                    className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface/70 transition-all duration-500 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.4)]"
+                                >
+                                    {/* Project Image Panel */}
+                                    <div className="relative z-10 m-2 aspect-[16/10] overflow-hidden rounded-[18px]">
+                                        {project.image_url ? (
+                                            <img
+                                                src={project.image_url}
+                                                alt={project.title}
+                                                loading={index < 2 ? 'eager' : 'lazy'}
+                                                decoding="async"
+                                                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+                                                referrerPolicy="no-referrer"
+                                            />
+                                        ) : (
+                                            <GeneratedCover title={project.title} index={index} />
                                         )}
-                                        {!project.live_url && project.repo_url && (
-                                            <a
-                                                href={project.repo_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="bg-slate-900/90 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-slate-950 transition-colors border border-white/10"
-                                            >
-                                                <Github className="w-3.5 h-3.5" />
-                                                View on GitHub
-                                            </a>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Card Body */}
-                            <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                                <div className="space-y-3">
-                                    <h3 className="text-lg font-bold text-slate-800 dark:text-zinc-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                                        {project.title}
-                                    </h3>
-                                    <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed text-justify">
-                                        {project.description}
-                                    </p>
-
-                                    {project.highlights && project.highlights.length > 0 && (
-                                        <div className="space-y-1.5 pt-1.5 border-t border-slate-100 dark:border-zinc-900/60">
-                                            <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Key Highlights</span>
-                                            <ul className="space-y-1">
-                                                {project.highlights.map((highlight, idx) => (
-                                                    <li key={idx} className="text-xs text-slate-600 dark:text-zinc-400 flex items-start gap-1.5">
-                                                        <span className="text-teal-500 font-semibold shrink-0 mt-0.5">•</span>
-                                                        <span className="leading-relaxed">{highlight}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
+                                        <span className="absolute left-3 top-3 rounded-full bg-bg/80 px-2.5 py-1 font-mono text-[10px] tracking-wider text-fg">
+                                            {String(index + 1).padStart(2, '0')}
+                                        </span>
+                                        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-black/0 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                                            <div className="flex gap-2">
+                                                {project.live_url && (
+                                                    <a
+                                                        href={project.live_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition-transform hover:scale-105"
+                                                    >
+                                                        Live Demo
+                                                        <ArrowUpRight className="h-3.5 w-3.5" />
+                                                    </a>
+                                                )}
+                                                {!project.live_url && project.repo_url && (
+                                                    <a
+                                                        href={project.repo_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/80 px-3.5 py-1.5 text-xs font-semibold text-white transition-transform hover:scale-105"
+                                                    >
+                                                        <Github className="h-3.5 w-3.5" />
+                                                        View on GitHub
+                                                    </a>
+                                                )}
+                                            </div>
                                         </div>
-                                    )}
-                                </div>
-
-                                {/* Tech Stack Tags & Footer Actions */}
-                                <div className="space-y-4 pt-3 border-t border-slate-100 dark:border-zinc-900/60 shrink-0">
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {project.tech_stack.map((tech) => (
-                                            <span
-                                                key={tech}
-                                                className="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-55 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 border border-slate-100 dark:border-zinc-800/60"
-                                            >
-                                                {tech}
-                                            </span>
-                                        ))}
                                     </div>
 
-                                    <div className="flex items-center gap-3 pt-1 text-xs">
-                                        {project.live_url && (
-                                            <a
-                                                href={project.live_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 font-semibold flex items-center gap-1 transition-colors"
-                                            >
-                                                <ExternalLink className="w-3.5 h-3.5" />
-                                                Live Demo
-                                            </a>
-                                        )}
-                                        {project.repo_url && (
-                                            <a
-                                                href={project.repo_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-slate-600 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-300 font-semibold flex items-center gap-1 transition-colors"
-                                            >
-                                                <Github className="w-3.5 h-3.5" />
-                                                View Code
-                                            </a>
-                                        )}
+                                    {/* Card Body */}
+                                    <div className="relative z-10 flex flex-1 flex-col justify-between gap-5 px-5 pb-5 pt-3">
+                                        <div className="space-y-3">
+                                            <h3 className="font-display text-[30px] leading-[1.05] text-fg">
+                                                {project.title}
+                                            </h3>
+                                            <p className="text-[14px] leading-relaxed text-muted">
+                                                {project.description}
+                                            </p>
+
+                                            {project.highlights && project.highlights.length > 0 && (
+                                                <div className="space-y-2 pt-2">
+                                                    <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">Key Highlights</span>
+                                                    <ul className="space-y-1.5">
+                                                        {project.highlights.map((highlight, idx) => (
+                                                            <li key={idx} className="flex items-start gap-2.5 text-[13px] text-fg/80">
+                                                                <span className="mt-[7px] h-1 w-3 shrink-0 rounded-full bg-accent" />
+                                                                <span className="leading-relaxed">{highlight}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Tech Stack Tags & Footer Actions */}
+                                        <div className="shrink-0 space-y-4 border-t border-line pt-4">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {project.tech_stack.map((tech) => (
+                                                    <Chip key={tech}>{tech}</Chip>
+                                                ))}
+                                            </div>
+
+                                            <div className="flex items-center gap-2 text-xs">
+                                                {project.live_url && (
+                                                    <a
+                                                        href={project.live_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="group/link flex items-center gap-1.5 rounded-full bg-fg px-3.5 py-2 font-semibold text-bg transition-all hover:bg-accent hover:text-white"
+                                                    >
+                                                        Live Demo
+                                                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                                                    </a>
+                                                )}
+                                                {project.repo_url && (
+                                                    <a
+                                                        href={project.repo_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-2 font-semibold text-fg transition-colors hover:border-fg"
+                                                    >
+                                                        <Github className="h-3.5 w-3.5" />
+                                                        View Code
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
+                                </SpotlightCard>
                             </div>
-                        </div>
-                    ))}
+                        ))}
                 </div>
 
                 {/* Show More / Show Less Toggle */}
                 {projects.length > 4 && (
-                    <div className="flex justify-center pt-2">
+                    <div className="flex justify-center">
                         <button
                             onClick={() => setShowAll(!showAll)}
-                            className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-sm font-semibold text-slate-700 dark:text-zinc-300 bg-white dark:bg-zinc-950 hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+                            className="group flex items-center gap-3 rounded-full border border-line-strong bg-surface/70 py-2 pl-5 pr-2 text-sm font-medium text-fg transition-all hover:border-fg cursor-pointer"
                         >
                             {showAll ? 'Show Less' : `Show ${projects.length - 4} More Projects`}
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fg text-bg transition-transform duration-300 group-hover:rotate-90">
+                                {showAll ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                            </span>
                         </button>
                     </div>
                 )}
             </div>
-        </div>
+        </PageShell>
     );
 };

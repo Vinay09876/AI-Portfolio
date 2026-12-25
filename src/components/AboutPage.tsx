@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
-import { GraduationCap, Briefcase, Heart, Code2, Milestone } from 'lucide-react';
+import { GraduationCap, Briefcase } from 'lucide-react';
+import { Eyebrow, PageShell, Reveal, RingAvatar, SpotlightCard, Chip } from './ui';
 
 interface JourneyMilestone {
     sortKey: string;
@@ -13,6 +15,13 @@ interface JourneyMilestone {
     icon: React.ReactNode;
     tags: string[];
 }
+
+const SectionTitle: React.FC<{ index: string; children: React.ReactNode }> = ({ index, children }) => (
+    <div className="flex items-end gap-4 border-b border-line pb-4">
+        <span className="font-mono text-[11px] tracking-[0.2em] text-accent">{index}</span>
+        <h2 className="font-display text-4xl leading-none text-fg sm:text-5xl">{children}</h2>
+    </div>
+);
 
 export const AboutPage: React.FC = () => {
     const { portfolio } = useApp();
@@ -26,7 +35,7 @@ export const AboutPage: React.FC = () => {
         title: ed.degree,
         subtitle: ed.institution,
         description: `Completed with a result of ${ed.result}.`,
-        icon: <GraduationCap className="w-4 h-4" />,
+        icon: <GraduationCap className="h-4 w-4" />,
         tags: []
     }));
 
@@ -36,7 +45,7 @@ export const AboutPage: React.FC = () => {
         title: exp.role,
         subtitle: exp.company,
         description: exp.description,
-        icon: <Briefcase className="w-4 h-4" />,
+        icon: <Briefcase className="h-4 w-4" />,
         tags: exp.tech_stack
     }));
 
@@ -49,138 +58,139 @@ export const AboutPage: React.FC = () => {
         ? Math.min(activeMilestoneIndex, journeyTimeline.length - 1)
         : 0;
 
+    const stats = [
+        { label: 'Based in', value: profile?.location },
+        { label: 'Experience', value: '4+ Years' },
+        { label: 'Specialty', value: 'React.js + Next.js', accent: true },
+    ];
+
     return (
-        <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-zinc-900/40 p-4 sm:p-6 lg:p-8">
-            <div className="max-w-5xl mx-auto space-y-10 py-4">
+        <PageShell className="max-w-6xl">
+            <div className="space-y-20">
 
                 {/* Intro Banner Section */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-                    <div className="md:col-span-2 space-y-4">
-                        <div className="flex items-center gap-2">
-                            <span className="px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 border border-teal-100/30 dark:border-teal-900/30 text-teal-600 dark:text-teal-400 text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1">
-                                <Heart className="w-3 h-3 fill-teal-500 text-teal-500" />
-                                The Person Behind The Code
-                            </span>
-                        </div>
-                        <h1 className="text-3xl font-black tracking-tight text-slate-800 dark:text-zinc-100 md:text-4xl">
-                            Hello, I'm Vinay Ippakayala
-                        </h1>
-                        <div className="space-y-4 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed text-justify">
-                            <p>{profile?.bio}</p>
-                        </div>
+                <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[1fr_320px]">
+                    <div className="space-y-6">
+                        <Reveal>
+                            <Eyebrow>The Person Behind The Code</Eyebrow>
+                        </Reveal>
+                        <Reveal delay={0.06}>
+                            <h1 className="font-display text-6xl leading-[0.92] tracking-tight text-fg sm:text-7xl md:text-8xl">
+                                Hello, I'm<br />
+                                <em className="text-gradient pr-3">Vinay.</em>
+                            </h1>
+                        </Reveal>
+                        <Reveal delay={0.14}>
+                            <p className="max-w-2xl text-[16px] leading-relaxed text-muted">{profile?.bio}</p>
+                        </Reveal>
                     </div>
 
                     {/* Profile Quick Stats Card */}
-                    <div className="bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900 rounded-2xl p-5 shadow-sm space-y-5">
-                        {profile?.avatar_url ? (
-                            <img
-                                src={profile.avatar_url}
-                                alt={profile.name}
-                                className="w-24 h-24 rounded-full object-cover mx-auto border border-slate-200 dark:border-zinc-800"
-                                referrerPolicy="no-referrer"
+                    <Reveal delay={0.2}>
+                        <div className="relative overflow-hidden rounded-[28px] border border-line bg-surface/70 p-6">
+                            <div
+                                className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-40 blur-3xl"
+                                style={{ background: 'radial-gradient(circle, var(--accent), transparent 70%)' }}
                             />
-                        ) : (
-                            <div className="w-24 h-24 rounded-full mx-auto bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800" />
-                        )}
-                        <div className="text-center space-y-1">
-                            <h3 className="font-bold text-slate-800 dark:text-zinc-200 text-base">{profile?.name}</h3>
-                            <p className="text-xs text-slate-400 dark:text-zinc-500 font-medium">{profile?.title}</p>
-                        </div>
+                            <div className="relative flex items-center gap-4">
+                                <RingAvatar src={profile?.avatar_url} alt={profile?.name} size={76} />
+                                <div className="min-w-0">
+                                    <h3 className="font-display text-2xl leading-tight text-fg">{profile?.name}</h3>
+                                    <p className="mt-1 text-[13px] leading-snug text-muted">{profile?.title}</p>
+                                </div>
+                            </div>
 
-                        <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-zinc-900 text-xs text-slate-500 dark:text-zinc-400">
-                            <div className="flex justify-between">
-                                <span className="font-semibold text-slate-400 dark:text-zinc-500">Based in:</span>
-                                <span className="text-slate-700 dark:text-zinc-300 font-semibold">{profile?.location}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span className="font-semibold text-slate-400 dark:text-zinc-500">Experience:</span>
-                                <span className="text-slate-700 dark:text-zinc-300 font-semibold">4+ Years</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span className="font-semibold text-slate-400 dark:text-zinc-500">Specialty:</span>
-                                <span className="text-teal-600 dark:text-teal-400 font-semibold">React.js + Next.js</span>
-                            </div>
+                            <dl className="relative mt-6 divide-y divide-line border-t border-line">
+                                {stats.map((s) => (
+                                    <div key={s.label} className="flex items-center justify-between gap-4 py-3">
+                                        <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">{s.label}</dt>
+                                        <dd className={`text-right text-[13px] font-semibold ${s.accent ? 'text-accent-ink' : 'text-fg'}`}>{s.value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         </div>
-                    </div>
+                    </Reveal>
                 </div>
 
                 {/* Skills Bento Grid Category Lists */}
-                <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                        <Code2 className="w-5 h-5 text-teal-500" />
-                        <h2 className="text-xl font-bold text-slate-800 dark:text-zinc-100">Technical Skill Matrix</h2>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        {skills.map((category) => (
+                <section className="space-y-8">
+                    <Reveal>
+                        <SectionTitle index="01">Technical <em>skill matrix</em></SectionTitle>
+                    </Reveal>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        {skills.map((category, i) => (
                             <div
                                 key={category.id}
-                                className="bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col justify-between"
+                                className="animate-rise"
+                                style={{ animationDelay: `${0.05 + i * 0.04}s` }}
                             >
-                                <div className="space-y-3">
-                                    <span className="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-                                        {category.category}
-                                    </span>
-                                    <div className="flex flex-wrap gap-1.5 pt-1">
-                                        {category.items.map((skill, idx) => (
-                                            <span
-                                                key={idx}
-                                                className="px-2.5 py-1 text-xs rounded-md bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-100 dark:border-zinc-800/80 hover:border-teal-100 hover:text-teal-600 dark:hover:border-teal-900/30 dark:hover:text-teal-400 transition-colors"
-                                            >
-                                                {skill}
+                                <SpotlightCard className="group h-full overflow-hidden rounded-3xl border border-line bg-surface/70 p-6 transition-all duration-500 hover:-translate-y-1 hover:border-line-strong">
+                                    <div className="relative z-10 space-y-5">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <span className="font-display text-2xl leading-tight text-fg">
+                                                {category.category}
                                             </span>
-                                        ))}
+                                            <span className="font-mono text-[10px] text-subtle transition-colors group-hover:text-accent">
+                                                {String(i + 1).padStart(2, '0')}/{String(skills.length).padStart(2, '0')}
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {category.items.map((skill, idx) => (
+                                                <Chip key={idx}>{skill}</Chip>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
+                                </SpotlightCard>
                             </div>
                         ))}
                     </div>
-                </div>
+                </section>
 
                 {/* Interactive Timeline of My Journey */}
-                <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-zinc-900/80">
-                    <div className="flex items-center gap-2">
-                        <Milestone className="w-5 h-5 text-teal-500" />
-                        <h2 className="text-xl font-bold text-slate-800 dark:text-zinc-100">Timeline of My Journey</h2>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">
-                        Click on any milestone below to travel through different eras of my engineering evolution and view specific highlights.
+                <section className="space-y-8">
+                    <Reveal>
+                        <SectionTitle index="02">Timeline of my <em>journey</em></SectionTitle>
+                    </Reveal>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">
+                        › Click on any milestone to travel through different eras of my engineering evolution.
                     </p>
 
                     {journeyTimeline.length === 0 ? (
-                        <p className="text-xs text-slate-400 dark:text-zinc-500 py-6">Loading timeline...</p>
+                        <p className="py-6 font-display text-2xl italic text-subtle">Loading timeline...</p>
                     ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch pt-2">
+                    <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-12">
                         {/* Left Column: Interactive Milestone Selectors */}
-                        <div className="md:col-span-5 flex flex-col gap-2.5">
+                        <div className="relative flex flex-col gap-1 md:col-span-5">
+                            <span className="absolute bottom-6 left-[27px] top-6 w-px bg-line" />
                             {journeyTimeline.map((item, index) => {
                                 const isActive = effectiveIndex === index;
                                 return (
                                     <button
                                         key={index}
                                         onClick={() => setActiveMilestoneIndex(index)}
-                                        className={`w-full text-left p-4 rounded-xl border transition-all duration-300 cursor-pointer flex items-center justify-between group
-                      ${isActive
-                                                ? 'bg-teal-50 dark:bg-teal-950/20 border-teal-200 dark:border-teal-900 text-teal-800 dark:text-teal-400 shadow-sm'
-                                                : 'bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-900'
-                                            }`}
+                                        className={`group relative flex w-full items-center gap-4 rounded-2xl p-3 text-left transition-colors duration-300 cursor-pointer
+                                            ${isActive ? 'text-fg' : 'text-muted hover:text-fg'}`}
                                     >
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors
-                        ${isActive
-                                                    ? 'bg-teal-500 text-white'
-                                                    : 'bg-slate-100 dark:bg-zinc-900 text-slate-500 group-hover:bg-teal-500 group-hover:text-white'
-                                                }`}
-                                            >
-                                                {item.icon}
+                                        {isActive && (
+                                            <motion.span
+                                                layoutId="milestone-active"
+                                                className="absolute inset-0 rounded-2xl border border-line-strong bg-surface shadow-[0_10px_30px_-18px_rgba(0,0,0,0.4)]"
+                                                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                                            />
+                                        )}
+                                        <div className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300
+                                            ${isActive
+                                                ? 'border-accent bg-accent text-white shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_18%,transparent)]'
+                                                : 'border-line-strong bg-bg text-subtle group-hover:border-accent group-hover:text-accent'
+                                            }`}
+                                        >
+                                            {item.icon}
+                                        </div>
+                                        <div className="relative min-w-0">
+                                            <div className={`font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${isActive ? 'text-accent-ink' : 'text-subtle'}`}>
+                                                {item.year}
                                             </div>
-                                            <div className="min-w-0">
-                                                <div className={`text-[10px] font-bold uppercase tracking-wider transition-colors
-                          ${isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-zinc-500'}`}
-                                                >
-                                                    {item.year}
-                                                </div>
-                                                <div className="text-sm font-bold truncate">{item.title}</div>
-                                            </div>
+                                            <div className="truncate text-[14px] font-semibold">{item.title}</div>
                                         </div>
                                     </button>
                                 );
@@ -188,48 +198,54 @@ export const AboutPage: React.FC = () => {
                         </div>
 
                         {/* Right Column: Display Details of Active Milestone */}
-                        <div className="md:col-span-7 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-900 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-                            <div className="space-y-4">
-                                <div className="flex justify-between items-start gap-4">
-                                    <div className="space-y-1">
-                                        <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest block">
+                        <div className="relative overflow-hidden rounded-[28px] border border-line bg-surface/70 p-6 sm:p-8 md:col-span-7">
+                            <div
+                                className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full opacity-30 blur-3xl"
+                                style={{ background: 'radial-gradient(circle, var(--violet), transparent 70%)' }}
+                            />
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={effectiveIndex}
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                                    className="relative space-y-5"
+                                >
+                                    <div className="space-y-2">
+                                        <span className="block font-mono text-[11px] uppercase tracking-[0.2em] text-accent-ink">
                                             {journeyTimeline[effectiveIndex].year}
                                         </span>
-                                        <h3 className="text-lg font-black text-slate-800 dark:text-zinc-100">
+                                        <h3 className="font-display text-4xl leading-[1.05] text-fg">
                                             {journeyTimeline[effectiveIndex].title}
                                         </h3>
-                                        <p className="text-xs text-slate-400 dark:text-zinc-500 font-semibold">
+                                        <p className="text-[15px] font-medium text-muted">
                                             {journeyTimeline[effectiveIndex].subtitle}
                                         </p>
                                     </div>
-                                </div>
 
-                                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed text-justify italic">
-                                    "{journeyTimeline[effectiveIndex].description}"
-                                </p>
+                                    <blockquote className="relative border-l-2 border-accent pl-5 font-display text-xl italic leading-relaxed text-fg/80">
+                                        {journeyTimeline[effectiveIndex].description}
+                                    </blockquote>
 
-                                {journeyTimeline[effectiveIndex].tags.length > 0 && (
-                                    <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-zinc-900">
-                                        <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Tech Stack</span>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {journeyTimeline[effectiveIndex].tags.map((tag, index) => (
-                                                <span
-                                                    key={index}
-                                                    className="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-50 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 border border-slate-100 dark:border-zinc-800/60"
-                                                >
-                                                    {tag}
-                                                </span>
-                                            ))}
+                                    {journeyTimeline[effectiveIndex].tags.length > 0 && (
+                                        <div className="space-y-2.5 border-t border-line pt-5">
+                                            <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">Tech Stack</span>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {journeyTimeline[effectiveIndex].tags.map((tag, index) => (
+                                                    <Chip key={index}>{tag}</Chip>
+                                                ))}
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
-                            </div>
+                                    )}
+                                </motion.div>
+                            </AnimatePresence>
                         </div>
                     </div>
                     )}
-                </div>
+                </section>
 
             </div>
-        </div>
+        </PageShell>
     );
 };

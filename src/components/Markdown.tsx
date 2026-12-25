@@ -27,19 +27,19 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
     // Inline Code: `code`
     html = html.replace(
       /`(.*?)`/g,
-      '<code class="font-mono text-rose-600 dark:text-rose-400 bg-slate-100 dark:bg-zinc-800/80 px-1.5 py-0.5 rounded text-xs font-semibold">$1</code>'
+      '<code class="font-mono text-accent-ink bg-surface-2 border border-line px-1.5 py-0.5 rounded-md text-[12.5px]">$1</code>'
     );
 
     // Bare URLs not already wrapped in [text](url) syntax — auto-link them too
     html = html.replace(
       /(?<!\]\()(https?:\/\/[^\s<)]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 hover:underline font-medium break-all">$1</a>'
+      '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-accent-ink underline decoration-accent/40 underline-offset-4 hover:decoration-accent font-medium break-all transition-colors">$1</a>'
     );
 
     // Links: [text](url)
     html = html.replace(
       /\[(.*?)\]\((.*?)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 hover:underline font-medium inline-flex items-center gap-0.5">$1</a>'
+      '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-accent-ink underline decoration-accent/40 underline-offset-4 hover:decoration-accent font-medium inline-flex items-center gap-0.5 transition-colors">$1</a>'
     );
 
     return html;
@@ -48,7 +48,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
   const flushList = (key: string) => {
     if (listItems.length > 0) {
       renderedElements.push(
-        <ul key={`list-${key}`} className="list-disc pl-6 my-2 space-y-1.5 text-slate-700 dark:text-zinc-300">
+        <ul key={`list-${key}`} className="list-disc pl-5 my-2.5 space-y-1.5 text-fg/85 marker:text-accent">
           {listItems.map((item, idx) => (
             <li
               key={`li-${key}-${idx}`}
@@ -70,7 +70,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
     if (trimmed === '---') {
       flushList(key);
       renderedElements.push(
-        <hr key={key} className="my-5 border-slate-200 dark:border-zinc-800" />
+        <hr key={key} className="my-5 border-line" />
       );
     }
     // 2. Headers: ###
@@ -80,7 +80,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
       renderedElements.push(
         <h4
           key={key}
-          className="text-lg font-bold text-slate-900 dark:text-zinc-50 mt-4 mb-2 first:mt-0 tracking-tight"
+          className="font-display text-[22px] leading-tight text-fg mt-5 mb-2 first:mt-0"
           dangerouslySetInnerHTML={{ __html: parseInlineStyles(title) }}
         />
       );
@@ -92,7 +92,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
       renderedElements.push(
         <h3
           key={key}
-          className="text-xl font-extrabold text-slate-900 dark:text-zinc-50 mt-6 mb-3 first:mt-0 tracking-tight"
+          className="font-display text-[28px] leading-tight text-fg mt-6 mb-3 first:mt-0"
           dangerouslySetInnerHTML={{ __html: parseInlineStyles(title) }}
         />
       );
@@ -111,8 +111,8 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
         const num = match[1];
         const content = match[2];
         renderedElements.push(
-          <div key={key} className="flex gap-2.5 my-2.5 pl-2 text-slate-700 dark:text-zinc-300">
-            <span className="font-bold text-teal-600 dark:text-teal-400 min-w-[1.25rem] text-right">{num}.</span>
+          <div key={key} className="flex gap-3 my-2.5 text-fg/85">
+            <span className="font-mono text-[12px] pt-[3px] text-accent min-w-[1.5rem] text-right">{num}.</span>
             <span dangerouslySetInnerHTML={{ __html: parseInlineStyles(content) }} />
           </div>
         );
@@ -128,7 +128,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ content }) => {
       renderedElements.push(
         <p
           key={key}
-          className="text-slate-700 dark:text-zinc-300 leading-relaxed my-2"
+          className="text-fg/85 leading-relaxed my-2"
           dangerouslySetInnerHTML={{ __html: parseInlineStyles(trimmed) }}
         />
       );

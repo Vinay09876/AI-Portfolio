@@ -2,10 +2,11 @@
 
 import React from 'react';
 import { useApp } from '../context/AppContext';
+import { RingAvatar } from './ui';
 import {
     X,
-    ChevronRight,
-    ChevronLeft,
+    PanelRightClose,
+    PanelRightOpen,
     MapPin,
     Mail,
     Github,
@@ -13,9 +14,15 @@ import {
     Twitter,
     Instagram,
     ExternalLink,
-    Sparkles,
-    Award
+    Award,
+    ArrowUpRight
 } from 'lucide-react';
+
+const Tip: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+    <span className={`pointer-events-none absolute right-full z-50 mr-3 whitespace-nowrap rounded-md bg-fg px-2.5 py-1 font-mono text-[11px] text-bg opacity-0 shadow-lg transition-all duration-200 translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 ${className}`}>
+        {children}
+    </span>
+);
 
 export const RightSidebar: React.FC = () => {
     const {
@@ -32,29 +39,38 @@ export const RightSidebar: React.FC = () => {
     const getSocialIcon = (platform: string) => {
         switch (platform.toLowerCase()) {
             case 'github':
-                return <Github className="w-4 h-4" />;
+                return <Github className="h-4 w-4" />;
             case 'linkedin':
-                return <Linkedin className="w-4 h-4" />;
+                return <Linkedin className="h-4 w-4" />;
             case 'twitter':
-                return <Twitter className="w-4 h-4" />;
+                return <Twitter className="h-4 w-4" />;
             case 'instagram':
-                return <Instagram className="w-4 h-4" />;
+                return <Instagram className="h-4 w-4" />;
             default:
-                return <ExternalLink className="w-4 h-4" />;
+                return <ExternalLink className="h-4 w-4" />;
         }
     };
 
-    const rightSidebarWidthClass = rightSidebarExpanded ? 'w-[280px]' : 'w-[72px]';
+    const rightSidebarWidthClass = rightSidebarExpanded ? 'w-[300px]' : 'w-[76px]';
 
     // Highlight key skills for the compact/expanded views
     const topSkills = skills.flatMap(cat => cat.items).slice(0, 6);
+    const expanded = rightSidebarExpanded || mobileRightSidebarOpen;
+
+    const SectionLabel: React.FC<{ children: React.ReactNode; index: string }> = ({ children, index }) => (
+        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">
+            <span className="text-accent">{index}</span>
+            {children}
+            <span className="h-px flex-1 bg-line" />
+        </div>
+    );
 
     return (
         <>
             {/* Right Sidebar Backdrop for Mobile */}
             {mobileRightSidebarOpen && (
                 <div
-                    className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
+                    className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 lg:hidden animate-fade-in"
                     onClick={() => setMobileRightSidebarOpen(false)}
                     id="mobile-right-sidebar-backdrop"
                 />
@@ -63,27 +79,26 @@ export const RightSidebar: React.FC = () => {
             {/* Right Sidebar Aside */}
             <aside
                 id="app-right-sidebar"
-                className={`fixed inset-y-0 right-0 bg-white dark:bg-zinc-950 border-l border-slate-200 dark:border-zinc-900 z-50 flex flex-col transition-all duration-300 ease-in-out
-          lg:static ${rightSidebarWidthClass}
-          ${mobileRightSidebarOpen ? 'translate-x-0 w-[280px]' : 'translate-x-full lg:translate-x-0'}
-          ${!mobileRightSidebarOpen && !rightSidebarExpanded ? 'md:w-[72px]' : 'md:w-[280px] lg:static'}
+                className={`fixed inset-y-0 right-0 z-50 flex flex-col border-l border-line bg-surface transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+          lg:static lg:bg-surface/85 ${rightSidebarWidthClass}
+          ${mobileRightSidebarOpen ? 'translate-x-0 w-[300px]' : 'translate-x-full lg:translate-x-0'}
+          ${!mobileRightSidebarOpen && !rightSidebarExpanded ? 'md:w-[76px]' : 'md:w-[300px] lg:static'}
         `}
             >
                 {/* Header Section */}
-                <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-zinc-900 min-h-[64px] shrink-0">
+                <div className={`flex min-h-[68px] shrink-0 items-center px-4 ${expanded ? 'justify-between' : 'justify-center'}`}>
                     {/* Collapse Button for Desktop / Tablet */}
                     <button
                         onClick={() => setRightSidebarExpanded(!rightSidebarExpanded)}
                         id="right-sidebar-toggle-btn"
-                        className="hidden md:flex items-center justify-center p-1.5 rounded-md text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+                        className="hidden md:flex items-center justify-center rounded-lg p-1.5 text-subtle transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
                         title={rightSidebarExpanded ? "Collapse Profile" : "Expand Profile"}
                     >
-                        {rightSidebarExpanded ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                        {rightSidebarExpanded ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
                     </button>
 
-                    {(rightSidebarExpanded || mobileRightSidebarOpen) && (
-                        <span className="text-sm font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
-                            <Sparkles className="w-4 h-4 text-teal-500" />
+                    {expanded && (
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">
                             Profile Summary
                         </span>
                     )}
@@ -92,72 +107,66 @@ export const RightSidebar: React.FC = () => {
                     <button
                         onClick={() => setMobileRightSidebarOpen(false)}
                         id="right-sidebar-close-mobile-btn"
-                        className="lg:hidden flex md:hidden items-center justify-center p-1.5 rounded-md text-slate-400 dark:text-zinc-500 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
+                        className="lg:hidden flex md:hidden items-center justify-center rounded-lg p-1.5 text-subtle transition-colors hover:bg-surface-2 hover:text-fg"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="h-5 w-5" />
                     </button>
                 </div>
 
                 {/* Scrollable Content Container */}
-                <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-zinc-800">
-                    {rightSidebarExpanded || mobileRightSidebarOpen ? (
+                <div className={`flex-1 scrollbar-thin ${expanded ? 'overflow-y-auto' : 'overflow-visible'}`}>
+                    {expanded ? (
                         /* EXPANDED PROFILE VIEW */
-                        <div className="p-5 space-y-6">
+                        <div
+                            className="animate-fade-in space-y-7 px-5 pb-8 pt-2"
+                        >
                             {/* Profile Avatar & Intro */}
-                            <div className="text-center space-y-3.5">
-                                <div className="relative inline-block">
-                                    {profile?.avatar_url ? (
-                                        <img
-                                            src={profile.avatar_url}
-                                            alt={profile.name}
-                                            className="w-20 h-20 rounded-full mx-auto object-cover border-2 border-slate-100 dark:border-zinc-800 shadow-sm"
-                                            referrerPolicy="no-referrer"
-                                        />
-                                    ) : (
-                                        <div className="w-20 h-20 rounded-full mx-auto bg-slate-100 dark:bg-zinc-900 border-2 border-slate-100 dark:border-zinc-800 shadow-sm" />
-                                    )}
-                                    <div className="absolute bottom-0 right-1 w-3.5 h-3.5 bg-teal-500 border-2 border-white dark:border-zinc-950 rounded-full shadow-sm" title="Available for projects" />
-                                </div>
-                                <div>
-                                    <h3 className="text-base font-semibold text-slate-800 dark:text-zinc-100">
-                                        {profile?.name}
-                                    </h3>
-                                    <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
-                                        {profile?.title}
-                                    </p>
-                                </div>
+                            <div className="relative overflow-hidden rounded-3xl border border-line bg-bg/60 p-5 text-center">
+                                <div
+                                    className="pointer-events-none absolute -top-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full opacity-50 blur-3xl"
+                                    style={{ background: 'radial-gradient(circle, var(--accent), transparent 70%)' }}
+                                />
+                                <RingAvatar src={profile?.avatar_url} alt={profile?.name} size={92} className="mx-auto" priority />
+                                <h3 className="relative mt-4 font-display text-[28px] leading-none text-fg">
+                                    {profile?.name}
+                                </h3>
+                                <p className="relative mt-2 text-[13px] leading-snug text-muted">
+                                    {profile?.title}
+                                </p>
                             </div>
 
                             {/* Bio Statement */}
-                            <div className="space-y-2">
-                                <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">About Me</span>
-                                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed text-justify">
+                            <div className="space-y-3">
+                                <SectionLabel index="01">About Me</SectionLabel>
+                                <p className="text-[13px] leading-relaxed text-muted">
                                     {profile?.bio}
                                 </p>
                             </div>
 
                             {/* Quick Contacts */}
-                            <div className="space-y-3 border-t border-b border-slate-100 dark:border-zinc-900 py-4">
-                                <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-zinc-400">
-                                    <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-                                    <span>{profile?.location}</span>
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-3 rounded-xl border border-line bg-bg/40 px-3 py-2.5 text-[13px] text-fg">
+                                    <MapPin className="h-4 w-4 shrink-0 text-accent" />
+                                    <span className="truncate">{profile?.location}</span>
                                 </div>
-                                <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-zinc-400">
-                                    <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                                    <a href={`mailto:${profile?.email ?? ''}`} className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors truncate">
-                                        {profile?.email}
-                                    </a>
-                                </div>
+                                <a
+                                    href={`mailto:${profile?.email ?? ''}`}
+                                    className="group flex items-center gap-3 rounded-xl border border-line bg-bg/40 px-3 py-2.5 text-[13px] text-fg transition-colors hover:border-accent/50"
+                                >
+                                    <Mail className="h-4 w-4 shrink-0 text-accent" />
+                                    <span className="flex-1 truncate">{profile?.email}</span>
+                                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-subtle transition-all group-hover:text-accent group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                </a>
                             </div>
 
                             {/* Highlight Core Skills */}
                             <div className="space-y-3">
-                                <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Featured Skills</span>
+                                <SectionLabel index="02">Featured Skills</SectionLabel>
                                 <div className="flex flex-wrap gap-1.5">
                                     {topSkills.map((skill, index) => (
                                         <span
                                             key={index}
-                                            className="px-2 py-1 text-[10px] font-semibold rounded bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-100 dark:border-zinc-800/80 hover:border-teal-100 hover:text-teal-600 dark:hover:border-teal-900/30 dark:hover:text-teal-400 transition-colors"
+                                            className="rounded-full border border-line bg-bg/50 px-2.5 py-1 font-mono text-[10.5px] text-muted transition-colors hover:border-accent hover:text-fg"
                                         >
                                             {skill}
                                         </span>
@@ -166,16 +175,16 @@ export const RightSidebar: React.FC = () => {
                             </div>
 
                             {/* Social Networking Links */}
-                            <div className="space-y-3 pt-2">
-                                <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider block">Social Presence</span>
-                                <div className="flex items-center gap-2">
+                            <div className="space-y-3">
+                                <SectionLabel index="03">Social Presence</SectionLabel>
+                                <div className="flex flex-wrap items-center gap-2">
                                     {(profile?.social_links ?? []).map((link, index) => (
                                         <a
                                             key={index}
                                             href={link.url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="w-8 h-8 rounded-lg border border-slate-100 dark:border-zinc-800/80 bg-slate-50 dark:bg-zinc-900/30 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-100 dark:hover:border-teal-900/30 transition-all duration-200"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg/50 text-muted transition-all duration-300 hover:-translate-y-1 hover:border-fg hover:bg-fg hover:text-bg"
                                             title={link.platform}
                                         >
                                             {getSocialIcon(link.platform)}
@@ -183,81 +192,55 @@ export const RightSidebar: React.FC = () => {
                                     ))}
                                 </div>
                             </div>
-
-                            {/* Availability Indicator */}
-                            {/* <div className="rounded-lg bg-teal-50/50 dark:bg-teal-950/10 border border-teal-100/20 dark:border-teal-900/20 p-3 text-center">
-                                <p className="text-[11px] font-medium text-teal-800 dark:text-teal-400 flex items-center justify-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse shrink-0" />
-                                    Available for new contracts
-                                </p>
-                            </div> */}
                         </div>
                     ) : (
                         /* COLLAPSED/ICON RAIL VIEW */
-                        <div className="py-6 flex flex-col items-center gap-6">
+                        <div className="flex flex-col items-center gap-5 py-4">
                             {/* Mini Avatar */}
-                            <div className="relative inline-block">
-                                {profile?.avatar_url ? (
-                                    <img
-                                        src={profile.avatar_url}
-                                        alt={profile.name}
-                                        className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-zinc-800 shadow-sm"
-                                        referrerPolicy="no-referrer"
-                                    />
-                                ) : (
-                                    <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm" />
-                                )}
-                                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-teal-500 border border-white dark:border-zinc-950 rounded-full shadow-sm" />
-                            </div>
+                            <RingAvatar src={profile?.avatar_url} alt={profile?.name} size={40} />
 
                             {/* Vertical Divider */}
-                            <div className="w-8 border-b border-slate-100 dark:border-zinc-900" />
+                            <div className="h-px w-6 bg-line-strong" />
 
                             {/* Location Mini */}
                             <div className="group relative flex justify-center">
-                                <MapPin className="w-4 h-4 text-slate-400 cursor-pointer hover:text-teal-500 transition-colors" />
-                                <span className="absolute left-12 bg-slate-800 text-white text-[10px] py-1 px-2 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                                    {profile?.location}
-                                </span>
+                                <MapPin className="h-4 w-4 cursor-pointer text-subtle transition-colors hover:text-accent" />
+                                <Tip>{profile?.location}</Tip>
                             </div>
 
                             {/* Mail Mini */}
                             <div className="group relative flex justify-center">
-                                <Mail className="w-4 h-4 text-slate-400 cursor-pointer hover:text-teal-500 transition-colors" />
-                                <span className="absolute left-12 bg-slate-800 text-white text-[10px] py-1 px-2 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                                    {profile?.email}
-                                </span>
+                                <Mail className="h-4 w-4 cursor-pointer text-subtle transition-colors hover:text-accent" />
+                                <Tip>{profile?.email}</Tip>
                             </div>
 
                             {/* Top Skill Indicator */}
                             <div className="group relative flex justify-center">
-                                <Award className="w-4 h-4 text-slate-400 cursor-pointer hover:text-teal-500 transition-colors" />
-                                <div className="absolute left-12 bg-slate-800 text-white text-[10px] py-2 px-3 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 w-44 space-y-1 shadow-md">
-                                    <span className="font-bold border-b border-slate-700 pb-1 block mb-1 uppercase tracking-wider">Top Skills</span>
+                                <Award className="h-4 w-4 cursor-pointer text-subtle transition-colors hover:text-accent" />
+                                <div className="pointer-events-none absolute right-full z-50 mr-3 w-44 space-y-1 rounded-lg bg-fg px-3 py-2 font-mono text-[10.5px] text-bg opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                                    <span className="mb-1 block border-b border-bg/20 pb-1 uppercase tracking-wider">Top Skills</span>
                                     {topSkills.map((s, idx) => (
-                                        <div key={idx} className="truncate">• {s}</div>
+                                        <div key={idx} className="truncate">› {s}</div>
                                     ))}
                                 </div>
                             </div>
 
                             {/* Vertical Divider */}
-                            <div className="w-8 border-b border-slate-100 dark:border-zinc-900" />
+                            <div className="h-px w-6 bg-line-strong" />
 
                             {/* Social Stack */}
-                            <div className="flex flex-col gap-3">
+                            <div className="flex flex-col gap-3.5">
                                 {(profile?.social_links ?? []).map((link, index) => (
                                     <div key={index} className="group relative flex justify-center">
                                         <a
                                             href={link.url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-slate-400 hover:text-teal-500 transition-colors"
+                                            className="text-subtle transition-colors hover:text-accent"
                                         >
                                             {getSocialIcon(link.platform)}
                                         </a>
-                                        <span className="absolute left-12 bg-slate-800 text-white text-[10px] py-1 px-2 rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
-                                            {link.platform}
-                                        </span>
+                                        <Tip>{link.platform}</Tip>
                                     </div>
                                 ))}
                             </div>

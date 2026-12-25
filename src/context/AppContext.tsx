@@ -53,7 +53,7 @@ const EMPTY_PORTFOLIO: PortfolioContent = {
   education: [],
 };
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AppProvider: React.FC<{ children: React.ReactNode; initialPortfolio?: PortfolioContent | null }> = ({ children, initialPortfolio = null }) => {
   const router = useRouter();
 
   const visitorIdRef = useRef<string>('');
@@ -79,7 +79,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (open) setMobileSidebarOpenState(false);
   };
 
-  const [portfolio, setPortfolio] = useState<PortfolioContent>(EMPTY_PORTFOLIO);
+  // Server-rendered content (for SEO + instant first paint); falls back to a client fetch when unavailable
+  const [portfolio, setPortfolio] = useState<PortfolioContent>(initialPortfolio ?? EMPTY_PORTFOLIO);
 
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -103,16 +104,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     visitorIdRef.current = visitorId;
 
-    fetch('/api/portfolio')
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.error) throw new Error(json.error);
-        setPortfolio(json);
-      })
-      .catch((err) => {
-        console.error(err);
-        showToast('Failed to load portfolio data.', 'error');
-      });
+    if (!initialPortfolio) {
+      fetch('/api/portfolio')
+        .then((res) => res.json())
+        .then((json) => {
+          if (json.error) throw new Error(json.error);
+          setPortfolio(json);
+        })
+        .catch((err) => {
+          console.error(err);
+          showToast('Failed to load portfolio data.', 'error');
+        });
+    }
 
     fetch(`/api/chats?visitorId=${visitorId}`)
       .then((res) => res.json())

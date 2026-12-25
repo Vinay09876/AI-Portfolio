@@ -4,6 +4,7 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { LogoMark } from './Logo';
 
 const PAGE_TITLES: Record<string, string> = {
   '/projects': 'Projects',
@@ -22,16 +23,17 @@ export const MobileHeader: React.FC = () => {
   const title = PAGE_TITLES[pathname] ?? 'AI Portfolio';
 
   return (
-    <header className="lg:hidden h-14 border-b border-slate-200 dark:border-zinc-900 bg-white dark:bg-zinc-950 flex items-center gap-3 px-4 shrink-0 z-30 select-none">
+    <header className="glass lg:hidden z-30 flex h-14 shrink-0 select-none items-center gap-3 border-b border-line px-4">
       <button
         onClick={() => setMobileSidebarOpen(true)}
         id="mobile-menu-btn-page"
-        className="p-2 -ml-2 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+        className="-ml-2 rounded-lg p-2 text-muted transition-colors hover:bg-surface-2 hover:text-fg cursor-pointer"
         title="Open sidebar"
       >
-        <Menu className="w-5 h-5" />
+        <Menu className="h-5 w-5" />
       </button>
-      <span className="text-sm font-bold text-slate-800 dark:text-zinc-100 truncate">
+      <LogoMark size={26} animated={false} />
+      <span className="truncate font-display text-xl text-fg">
         {title}
       </span>
     </header>
