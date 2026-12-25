@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
 import { supabase } from '@/lib/superbase';
+import { getPortfolio } from '@/lib/portfolio-server';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -33,26 +34,17 @@ export async function POST(
     const { chatId } = await params;
     const { userMessage } = await request.json();
 
-    // 1. Retrieval step: pull your real portfolio content to ground the model
-    const [profileRes, experienceRes, projectsRes, skillsRes, educationRes] = await Promise.all([
-        supabase.from('profile').select('*').single(),
-        supabase.from('experience').select('*').order('sort_order'),
-        supabase.from('projects').select('*').order('sort_order'),
-        supabase.from('skill_categories').select('*').order('sort_order'),
-        supabase.from('education').select('*').order('sort_order'),
-    ]);
-
-    const fetchError = profileRes.error || experienceRes.error || projectsRes.error || skillsRes.error || educationRes.error;
-
-    if (fetchError) {
-        return NextResponse.json({ error: fetchError.message }, { status: 500 });
+    // 1. Retrieval step: pull your real portfolio content (Supabase + auto-imported GitHub projects, cached)
+    let portfolio;
+    try {
+        portfolio = await getPortfolio();
+    } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to load portfolio';
+        return NextResponse.json({ error: message }, { status: 500 });
     }
 
-    const profile = profileRes.data;
-    const experience = experienceRes.data;
-    const projects = projectsRes.data;
-    const skills = skillsRes.data;
-    const education = educationRes.data;
+    const { experience, projects, skills, education } = portfolio;
+    const profile = portfolio.profile as any;
 
     // 2. Build a grounding system prompt from that real data
     const systemPrompt = `You are an AI assistant embedded in ${profile.name}'s personal portfolio website. Answer visitor questions about ${profile.name} using ONLY the information below. Be concise, friendly, and use markdown formatting (headers, bold, bullet lists). Whenever you mention a URL (GitHub, LinkedIn, project links, etc.), always format it as a markdown link like [GitHub](https://github.com/...) rather than writing the raw URL as plain text. When listing or naming any project, always include its Link as a markdown link right after the project name (e.g. "**Project Name** ([Live Demo](url))" or "**Project Name** ([GitHub](url))" if no live link exists). If asked something outside this information, politely say you can only answer questions about ${profile.name}'s professional background.

@@ -93,6 +93,12 @@ export const ProjectsPage: React.FC = () => {
                                         <span className="absolute left-3 top-3 rounded-full bg-bg/80 px-2.5 py-1 font-mono text-[10px] tracking-wider text-fg">
                                             {String(index + 1).padStart(2, '0')}
                                         </span>
+                                        {project.id.startsWith('gh-') && (
+                                            <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-bg/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-fg" title="Imported automatically from GitHub">
+                                                <Github className="h-3 w-3" />
+                                                Synced
+                                            </span>
+                                        )}
                                         <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-black/0 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                                             <div className="flex gap-2">
                                                 {project.live_url && (

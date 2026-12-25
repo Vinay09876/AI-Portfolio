@@ -1,16 +1,22 @@
 import { unstable_cache } from 'next/cache';
 import { supabase } from './superbase';
 import type { PortfolioContent } from '../data/portfolio';
+import { fetchGitHubProjects, mergeProjects } from './github-projects';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio.vinaycode.com').replace(/\/$/, '');
 
 async function fetchPortfolio(): Promise<PortfolioContent> {
-    const [profileRes, experienceRes, skillsRes, projectRes, educationRes] = await Promise.all([
+    const [profileRes, experienceRes, skillsRes, projectRes, educationRes, githubProjects] = await Promise.all([
         supabase.from('profile').select('*').single(),
         supabase.from('experience').select('*').order('sort_order'),
         supabase.from('skill_categories').select('*').order('sort_order'),
         supabase.from('projects').select('*').order('sort_order'),
-        supabase.from('education').select('*').order('sort_order')
+        supabase.from('education').select('*').order('sort_order'),
+        // GitHub is a bonus source: if it is down or rate-limited, the curated projects still load
+        fetchGitHubProjects().catch((err) => {
+            console.error('[portfolio] GitHub projects unavailable:', err);
+            return [];
+        })
     ]);
 
     const error = profileRes.error || experienceRes.error || skillsRes.error || projectRes.error || educationRes.error;
@@ -20,7 +26,7 @@ async function fetchPortfolio(): Promise<PortfolioContent> {
         profile: profileRes.data,
         experience: experienceRes.data ?? [],
         skills: skillsRes.data ?? [],
-        projects: projectRes.data ?? [],
+        projects: mergeProjects(projectRes.data ?? [], githubProjects),
         education: educationRes.data ?? []
     };
 }
